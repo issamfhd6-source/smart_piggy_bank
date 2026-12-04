@@ -2,10 +2,10 @@ class CategoryModel {
   final int? id;
   final String name;
   final String currency;
-  final String profitType;
-  final String unitName;
-  final double profitValue;
-  final double amountBase;
+  final String profitType; 
+  final String unitName; 
+  final double profitValue; 
+  final double amountBase; 
   final double totalProfit;
 
   CategoryModel({

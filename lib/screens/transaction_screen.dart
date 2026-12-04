@@ -39,11 +39,37 @@ class _TransactionScreenState extends State<TransactionScreen> {
     if (_selectedCatId == null || _amountController.text.isEmpty) return;
     final provider = Provider.of<CategoryProvider>(context, listen: false);
     final cat = provider.categories.firstWhere((c) => c.id == _selectedCatId);
+    
+    double requestedAmount = double.tryParse(_amountController.text) ?? 0;
+    double availableInCat = provider.calculateCategoryProfit(cat);
+
+    // حماية من القيمة السالبة
+    if (_type == 'withdraw' && requestedAmount > availableInCat && widget.transactionToEdit == null) {
+      if (!mounted) return;
+      showDialog(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('الرصيد غير كافٍ'),
+          content: Text('رصيد صنف (${cat.name}) هو ${availableInCat.toStringAsFixed(2)} فقط.\nالمبلغ المطلوب: ${requestedAmount.toStringAsFixed(2)}.\n\nهل تريد تغيير الصنف لسحب المبلغ من صنف آخر؟'),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء', style: TextStyle(color: Colors.grey))),
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx); // إغلاق التنبيه
+                setState(() => _selectedCatId = null); // إجبار المستخدم على اختيار صنف جديد
+              },
+              child: const Text('اختيار صنف آخر', style: TextStyle(color: Colors.cyanAccent)),
+            ),
+          ],
+        ),
+      );
+      return; // منع الحفظ
+    }
 
     final tx = TransactionModel(
       id: widget.transactionToEdit?.id,
       categoryId: _selectedCatId!, type: _type,
-      amount: double.tryParse(_amountController.text) ?? 0,
+      amount: requestedAmount,
       quantity: double.tryParse(_qtyController.text) ?? 0,
       currency: cat.currency, date: DateTime.now(),
       note: _noteController.text, priority: _priority,
@@ -109,7 +135,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: 'المبلغ الإجمالي',
-                suffixIcon: IconButton(icon: const Icon(Icons.calculate, color: Colors.cyan), onPressed: _openCalculator),
+                suffixIcon: IconButton(icon: const Icon(Icons.calculate, color: Colors.cyanAccent), onPressed: _openCalculator),
               ),
             ),
             const SizedBox(height: 10),
@@ -122,8 +148,8 @@ class _TransactionScreenState extends State<TransactionScreen> {
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: _save,
-              style: ElevatedButton.styleFrom(backgroundColor: _type == 'deposit' ? Colors.green : Colors.red),
-              child: Text(widget.transactionToEdit == null ? (_type == 'deposit' ? 'تأكيد الإيداع' : 'تأكيد السحب') : 'حفظ التعديلات'),
+              style: ElevatedButton.styleFrom(backgroundColor: _type == 'deposit' ? Colors.green : Colors.red, padding: const EdgeInsets.all(15)),
+              child: Text(widget.transactionToEdit == null ? (_type == 'deposit' ? 'تأكيد الإيداع' : 'تأكيد السحب') : 'حفظ التعديلات', style: const TextStyle(fontSize: 16)),
             ),
           ],
         ),

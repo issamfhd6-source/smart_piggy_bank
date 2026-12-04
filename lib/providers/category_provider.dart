@@ -31,7 +31,11 @@ class CategoryProvider with ChangeNotifier {
     await loadData();
   }
 
-  // حساب ربح الصنف
+  Future<void> deleteCategory(int id) async {
+    await DatabaseHelper().deleteCategory(id);
+    await loadData();
+  }
+
   double calculateCategoryProfit(CategoryModel category) {
     double totalProfit = 0.0;
     final catTransactions = _transactions.where((t) => t.categoryId == category.id && t.type == 'deposit');
@@ -46,19 +50,24 @@ class CategoryProvider with ChangeNotifier {
     return totalProfit;
   }
 
-  // حساب توفير 20%
   double calculateCategorySavings(CategoryModel category) {
     return calculateCategoryProfit(category) * 0.20;
   }
 
-  // حساب إجمالي الأرباح لكل عملة (للعرض بالشاشة الرئيسية)
-  Map<String, double> getTotalProfitsByCurrency() {
+  // حساب إجمالي الحصالة العامة (بدون التوفير)
+  Map<String, double> getGeneralPiggyBank() {
     double newLira = 0, oldLira = 0, usd = 0;
-    for (var cat in _categories) {
-      double profit = calculateCategoryProfit(cat);
-      if (cat.currency == 'ل.س جديدة') newLira += profit;
-      else if (cat.currency == 'ل.س قديمة') oldLira += profit;
-      else if (cat.currency == 'دولار') usd += profit;
+    for (var tx in _transactions) {
+      double amount = tx.type == 'deposit' ? tx.amount : -tx.amount;
+      // نطرح التوفير لو كانت العملية إيداع
+      if (tx.type == 'deposit') {
+        final cat = _categories.firstWhere((c) => c.id == tx.categoryId, orElse: () => _categories.first);
+        amount -= (calculateCategoryProfit(cat) * 0.20); 
+      }
+      
+      if (tx.currency == 'ل.س جديدة') newLira += amount;
+      else if (tx.currency == 'ل.س قديمة') oldLira += amount;
+      else if (tx.currency == 'دولار') usd += amount;
     }
     return {'ل.س جديدة': newLira, 'ل.س قديمة': oldLira, 'دولار': usd};
   }

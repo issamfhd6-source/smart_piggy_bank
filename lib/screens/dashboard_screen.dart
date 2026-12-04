@@ -45,6 +45,9 @@ class DashboardScreen extends StatelessWidget {
             ListTile(leading: const Icon(Icons.point_of_sale, color: Colors.green), title: const Text('نقاط البيع (فاتورة)'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen())); }),
             ListTile(leading: const Icon(Icons.inventory, color: Colors.blueAccent), title: const Text('المنتجات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductsScreen())); }),
             ListTile(leading: const Icon(Icons.list, color: Colors.purple), title: const Text('سجل العمليات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())); }),
+            const Divider(color: Colors.white24),
+            // إضافة صنف جديد من القائمة
+            ListTile(leading: const Icon(Icons.add_box, color: Colors.orange), title: const Text('إضافة صنف جديد'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const AddCategoryScreen())); }),
             ListTile(leading: const Icon(Icons.settings, color: Colors.grey), title: const Text('الإعدادات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())); }),
           ],
         ),

@@ -7,7 +7,9 @@ import 'add_category_screen.dart';
 import 'settings_screen.dart';
 import 'transaction_log_screen.dart';
 import 'calculator_screen.dart';
-
+import 'pos_screen.dart';
+import 'products_screen.dart';)
+  
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
@@ -137,6 +139,11 @@ class DashboardScreen extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.end,
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
+          FloatingActionButton.extended(heroTag: 'pos', backgroundColor: Colors.green, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen())), icon: const Icon(Icons.point_of_sale, color: Colors.white), label: const Text('فاتورة', style: TextStyle(color: Colors.white))),
+const SizedBox(height: 10),
+FloatingActionButton.extended(heroTag: 'prods', backgroundColor: Colors.blueAccent, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductsScreen())), icon: const Icon(Icons.inventory, color: Colors.white), label: const Text('منتجات', style: TextStyle(color: Colors.white))),
+const SizedBox(height: 10),
+// (الأزرار القديمة تنزل تحتها)
           FloatingActionButton.small(heroTag: 'calc', backgroundColor: Colors.purpleAccent, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalculatorScreen())), child: const Icon(Icons.calculate, color: Colors.white)),
           const SizedBox(height: 10),
           FloatingActionButton.small(heroTag: 'log', backgroundColor: Colors.purple, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())), child: const Icon(Icons.list, color: Colors.white)),

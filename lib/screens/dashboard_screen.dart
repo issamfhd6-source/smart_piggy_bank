@@ -7,9 +7,9 @@ import 'add_category_screen.dart';
 import 'settings_screen.dart';
 import 'transaction_log_screen.dart';
 import 'calculator_screen.dart';
+import 'products_screen.dart';
 import 'pos_screen.dart';
-import 'products_screen.dart';)
-  
+
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
@@ -21,8 +21,33 @@ class DashboardScreen extends StatelessWidget {
         centerTitle: true,
         backgroundColor: const Color(0xFF1E1E2C),
         actions: [
+          IconButton(icon: const Icon(Icons.calculate, color: Colors.purpleAccent), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalculatorScreen()))),
           IconButton(icon: const Icon(Icons.settings), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen()))),
         ],
+      ),
+      drawer: Drawer(
+        backgroundColor: const Color(0xFF1E1E2C),
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            const DrawerHeader(
+              decoration: BoxDecoration(color: Color(0xFF00ADB5)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.savings, color: Colors.white, size: 50),
+                  SizedBox(height: 10),
+                  Text('حصالتي الذكية', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+            ListTile(leading: const Icon(Icons.dashboard, color: Colors.cyan), title: const Text('الرئيسية'), onTap: () => Navigator.pop(context)),
+            ListTile(leading: const Icon(Icons.point_of_sale, color: Colors.green), title: const Text('نقاط البيع (فاتورة)'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen())); }),
+            ListTile(leading: const Icon(Icons.inventory, color: Colors.blueAccent), title: const Text('المنتجات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductsScreen())); }),
+            ListTile(leading: const Icon(Icons.list, color: Colors.purple), title: const Text('سجل العمليات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())); }),
+            ListTile(leading: const Icon(Icons.settings, color: Colors.grey), title: const Text('الإعدادات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())); }),
+          ],
+        ),
       ),
       body: Consumer<CategoryProvider>(
         builder: (context, provider, child) {
@@ -31,7 +56,6 @@ class DashboardScreen extends StatelessWidget {
           
           return Column(
             children: [
-              // الحصالة العصرية
               Container(
                 margin: const EdgeInsets.all(16),
                 padding: const EdgeInsets.all(20),
@@ -71,23 +95,11 @@ class DashboardScreen extends StatelessWidget {
                 ),
               ),
               
-              // أزرار المصاريف كـ Tabs
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                children: [
-                  _buildTabBtn(context, 'ضروريات', Colors.redAccent),
-                  _buildTabBtn(context, 'عادية', Colors.orangeAccent),
-                  _buildTabBtn(context, 'كماليات', Colors.blueAccent),
-                ],
-              ),
-              const SizedBox(height: 10),
-
-              // قائمة الأصناف (ضفنا Padding سفلي عشان ما تنحجب بالأزرار)
               Expanded(
                 child: provider.categories.isEmpty
                     ? const Center(child: Text('لا توجد أصناف، أضف صنفاً جديداً للبدء'))
                     : ListView.builder(
-                        padding: const EdgeInsets.only(left: 16, right: 16, bottom: 100), // مساحة تحت
+                        padding: const EdgeInsets.only(left: 16, right: 16, bottom: 100),
                         itemCount: provider.categories.length,
                         itemBuilder: (context, index) {
                           final cat = provider.categories[index];
@@ -134,24 +146,12 @@ class DashboardScreen extends StatelessWidget {
           );
         },
       ),
-      // الأزرار العائمة (مرتبة عاليمين)
-      floatingActionButton: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          FloatingActionButton.extended(heroTag: 'pos', backgroundColor: Colors.green, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen())), icon: const Icon(Icons.point_of_sale, color: Colors.white), label: const Text('فاتورة', style: TextStyle(color: Colors.white))),
-const SizedBox(height: 10),
-FloatingActionButton.extended(heroTag: 'prods', backgroundColor: Colors.blueAccent, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductsScreen())), icon: const Icon(Icons.inventory, color: Colors.white), label: const Text('منتجات', style: TextStyle(color: Colors.white))),
-const SizedBox(height: 10),
-// (الأزرار القديمة تنزل تحتها)
-          FloatingActionButton.small(heroTag: 'calc', backgroundColor: Colors.purpleAccent, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalculatorScreen())), child: const Icon(Icons.calculate, color: Colors.white)),
-          const SizedBox(height: 10),
-          FloatingActionButton.small(heroTag: 'log', backgroundColor: Colors.purple, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())), child: const Icon(Icons.list, color: Colors.white)),
-          const SizedBox(height: 10),
-          FloatingActionButton(heroTag: 'add_cat', backgroundColor: Colors.orange, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddCategoryScreen())), child: const Icon(Icons.add, color: Colors.white)),
-          const SizedBox(height: 10),
-          FloatingActionButton.extended(heroTag: 'add_tx', backgroundColor: const Color(0xFF00ADB5), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen())), icon: const Icon(Icons.swap_horiz, color: Colors.white), label: const Text('عملية', style: TextStyle(color: Colors.white))),
-        ],
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add_tx',
+        backgroundColor: const Color(0xFF00ADB5),
+        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen())),
+        icon: const Icon(Icons.swap_horiz, color: Colors.white),
+        label: const Text('عملية جديدة', style: TextStyle(color: Colors.white)),
       ),
     );
   }
@@ -162,14 +162,6 @@ const SizedBox(height: 10),
         Text(label, style: GoogleFonts.tajawal(fontSize: 14, color: Colors.white70)),
         Text(amount, style: GoogleFonts.tajawal(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
       ],
-    );
-  }
-
-  Widget _buildTabBtn(BuildContext context, String priority, Color color) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(backgroundColor: color.withOpacity(0.2), foregroundColor: color, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
-      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen(initialType: 'withdraw'))),
-      child: Text(priority, style: GoogleFonts.tajawal(fontWeight: FontWeight.bold)),
     );
   }
 }

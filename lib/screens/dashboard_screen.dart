@@ -51,7 +51,6 @@ class DashboardScreen extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        // هنا نمرر النص الجاهز بدل الرقم
                         _buildMoneyCol('جديدة', piggy['ل.س جديدة']!),
                         _buildMoneyCol('قديمة', piggy['ل.س قديمة']!),
                         _buildMoneyCol('دولار', piggy['دولار']!),
@@ -81,12 +80,12 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
 
-              // قائمة الأصناف
+              // قائمة الأصناف (ضفنا Padding سفلي عشان ما تنحجب بالأزرار)
               Expanded(
                 child: provider.categories.isEmpty
                     ? const Center(child: Text('لا توجد أصناف، أضف صنفاً جديداً للبدء'))
                     : ListView.builder(
-                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        padding: const EdgeInsets.only(left: 16, right: 16, bottom: 100), // مساحة تحت
                         itemCount: provider.categories.length,
                         itemBuilder: (context, index) {
                           final cat = provider.categories[index];
@@ -133,22 +132,23 @@ class DashboardScreen extends StatelessWidget {
           );
         },
       ),
+      // الأزرار العائمة (مرتبة عاليمين)
       floatingActionButton: Column(
         mainAxisAlignment: MainAxisAlignment.end,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          FloatingActionButton(heroTag: 'calc', backgroundColor: Colors.purpleAccent, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalculatorScreen())), child: const Icon(Icons.calculate)),
+          FloatingActionButton.small(heroTag: 'calc', backgroundColor: Colors.purpleAccent, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalculatorScreen())), child: const Icon(Icons.calculate, color: Colors.white)),
           const SizedBox(height: 10),
-          FloatingActionButton(heroTag: 'log', backgroundColor: Colors.purple, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())), child: const Icon(Icons.list)),
+          FloatingActionButton.small(heroTag: 'log', backgroundColor: Colors.purple, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())), child: const Icon(Icons.list, color: Colors.white)),
           const SizedBox(height: 10),
-          FloatingActionButton(heroTag: 'add_cat', backgroundColor: Colors.orange, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddCategoryScreen())), child: const Icon(Icons.add)),
+          FloatingActionButton(heroTag: 'add_cat', backgroundColor: Colors.orange, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddCategoryScreen())), child: const Icon(Icons.add, color: Colors.white)),
           const SizedBox(height: 10),
-          FloatingActionButton(heroTag: 'add_tx', backgroundColor: const Color(0xFF00ADB5), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen())), child: const Icon(Icons.swap_horiz)),
+          FloatingActionButton.extended(heroTag: 'add_tx', backgroundColor: const Color(0xFF00ADB5), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen())), icon: const Icon(Icons.swap_horiz, color: Colors.white), label: const Text('عملية', style: TextStyle(color: Colors.white))),
         ],
       ),
     );
   }
 
-  // خلينا نستقبل النص (String) بدل الرقم عشان نعرض الرقمين بعد الفاصلة
   Widget _buildMoneyCol(String label, String amount) {
     return Column(
       children: [

@@ -54,10 +54,22 @@ class DatabaseHelper {
     final db = await database;
     return await db.insert('transactions', transaction.toMap());
   }
+
   Future<List<TransactionModel>> getTransactions() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('transactions', orderBy: 'date DESC');
     return List.generate(maps.length, (i) => TransactionModel.fromMap(maps[i]));
+  }
+
+  Future<void> deleteTransaction(int id) async {
+    final db = await database;
+    await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+  }
+
+  Future<void> deleteCategory(int id) async {
+    final db = await database;
+    await db.delete('transactions', where: 'category_id = ?', whereArgs: [id]); // مسح عمليات الصنف
+    await db.delete('categories', where: 'id = ?', whereArgs: [id]); // مسح الصنف
   }
 
   Future<void> saveSetting(String key, String value) async {
@@ -67,28 +79,24 @@ class DatabaseHelper {
 
   Future<String?> getSetting(String key) async {
     final db = await database;
-   final maps = await db.query('settings', where: 'key = ?', whereArgs: [key]);
+    final maps = await db.query('settings', where: 'key = ?', whereArgs: [key]);
     if (maps.isNotEmpty) return maps.first['value'] as String;
     return null;
   }
-  Future<void> clearAllData() async {
-  final db = await database;
-  await db.delete('transactions');
-  await db.delete('categories');
-  }
-  // إدخال صنف مع الاحتفاظ برقم الـ ID (للاستيراد)
-Future<void> insertCategoryWithId(CategoryModel category) async {
-final db = await database;
-  await db.insert('categories', category.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
-}
 
-// إدخال عملية مع الاحتفاظ برقم الـ ID (للاستيراد)
-Future<void> insertTransactionWithId(TransactionModel transaction) async {
-  final db = await database;
-  await db.insert('transactions', transaction.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
-}
-  Future<void> deleteTransaction(int id) async {
-  final db = await database;
-  await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+  Future<void> clearAllData() async {
+    final db = await database;
+    await db.delete('transactions');
+    await db.delete('categories');
+  }
+
+  Future<void> insertCategoryWithId(CategoryModel category) async {
+    final db = await database;
+    await db.insert('categories', category.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  Future<void> insertTransactionWithId(TransactionModel transaction) async {
+    final db = await database;
+    await db.insert('transactions', transaction.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
   }
 }

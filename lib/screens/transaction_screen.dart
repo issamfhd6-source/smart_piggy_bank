@@ -5,19 +5,26 @@ import '../models/transaction_model.dart';
 import 'calculator_screen.dart';
 
 class TransactionScreen extends StatefulWidget {
-  const TransactionScreen({super.key});
+  const TransactionScreen({super.key, this.initialType = 'deposit'});
+  final String initialType;
 
   @override
   State<TransactionScreen> createState() => _TransactionScreenState();
 }
 
 class _TransactionScreenState extends State<TransactionScreen> {
-  String _type = 'deposit';
+  late String _type;
   String _priority = 'عادية';
   int? _selectedCatId;
   final _amountController = TextEditingController();
   final _qtyController = TextEditingController();
   final _noteController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _type = widget.initialType;
+  }
 
   void _save() async {
     if (_selectedCatId == null || _amountController.text.isEmpty) return;
@@ -25,14 +32,11 @@ class _TransactionScreenState extends State<TransactionScreen> {
     final cat = provider.categories.firstWhere((c) => c.id == _selectedCatId);
 
     final tx = TransactionModel(
-      categoryId: _selectedCatId!,
-      type: _type,
+      categoryId: _selectedCatId!, type: _type,
       amount: double.tryParse(_amountController.text) ?? 0,
       quantity: double.tryParse(_qtyController.text) ?? 0,
-      currency: cat.currency,
-      date: DateTime.now(),
-      note: _noteController.text,
-      priority: _priority,
+      currency: cat.currency, date: DateTime.now(),
+      note: _noteController.text, priority: _priority,
     );
 
     await provider.addTransaction(tx);
@@ -41,10 +45,8 @@ class _TransactionScreenState extends State<TransactionScreen> {
 
   void _openCalculator() async {
     final result = await Navigator.push(context, MaterialPageRoute(builder: (_) => const CalculatorScreen()));
-    if (result != null) {
-      setState(() {
-        _amountController.text = result.toString();
-      });
+    if (result != null && result > 0) {
+      setState(() => _amountController.text = result.toString());
     }
   }
 
@@ -67,17 +69,19 @@ class _TransactionScreenState extends State<TransactionScreen> {
               onChanged: (v) => setState(() => _type = v!),
               decoration: const InputDecoration(labelText: 'نوع العملية'),
             ),
-            const SizedBox(height: 10),
-            DropdownButtonFormField<String>(
-              value: _priority,
-              items: const [
-                DropdownMenuItem(value: 'ضروريات', child: Text('ضروريات')),
-                DropdownMenuItem(value: 'عادية', child: Text('عادية')),
-                DropdownMenuItem(value: 'كماليات', child: Text('كماليات')),
-              ],
-              onChanged: (v) => setState(() => _priority = v!),
-              decoration: const InputDecoration(labelText: 'الأولوية'),
-            ),
+            if (_type == 'withdraw') ...[
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                value: _priority,
+                items: const [
+                  DropdownMenuItem(value: 'ضروريات', child: Text('ضروريات')),
+                  DropdownMenuItem(value: 'عادية', child: Text('عادية')),
+                  DropdownMenuItem(value: 'كماليات', child: Text('كماليات')),
+                ],
+                onChanged: (v) => setState(() => _priority = v!),
+                decoration: const InputDecoration(labelText: 'نوع المصروف'),
+              ),
+            ],
             const SizedBox(height: 10),
             DropdownButtonFormField<int>(
               value: _selectedCatId,
@@ -91,7 +95,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
               keyboardType: TextInputType.number,
               decoration: InputDecoration(
                 labelText: 'المبلغ الإجمالي',
-                suffixIcon: IconButton(icon: const Icon(Icons.calculate), onPressed: _openCalculator),
+                suffixIcon: IconButton(icon: const Icon(Icons.calculate, color: Colors.cyan), onPressed: _openCalculator),
               ),
             ),
             const SizedBox(height: 10),
@@ -101,11 +105,6 @@ class _TransactionScreenState extends State<TransactionScreen> {
                 keyboardType: TextInputType.number,
                 decoration: const InputDecoration(labelText: 'الكمية المباعة'),
               ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _noteController,
-              decoration: const InputDecoration(labelText: 'ملاحظات (اختياري)'),
-            ),
             const SizedBox(height: 20),
             ElevatedButton(
               onPressed: _save,

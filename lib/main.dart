@@ -4,7 +4,15 @@ import 'package:provider/provider.dart';
 import 'providers/category_provider.dart';
 import 'providers/settings_provider.dart';
 import 'screens/dashboard_screen.dart';
+// أضف هذا السطر مع الـ imports
+import 'providers/product_provider.dart';
 
+// وداخل دالة main()، ضيف الـ Provider:
+      providers: [
+        ChangeNotifierProvider(create: (_) => CategoryProvider()..loadData()),
+        ChangeNotifierProvider(create: (_) => SettingsProvider()..loadSettings()),
+        ChangeNotifierProvider(create: (_) => ProductProvider()..loadProducts()), // هذا السطر الجديد
+      ],
 void main() {
   runApp(
     MultiProvider(

@@ -44,6 +44,11 @@ class DatabaseHelper {
     return await db.insert('categories', category.toMap());
   }
 
+  Future<int> updateCategory(CategoryModel category) async {
+    final db = await database;
+    return await db.update('categories', category.toMap(), where: 'id = ?', whereArgs: [category.id]);
+  }
+
   Future<List<CategoryModel>> getCategories() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('categories');
@@ -53,6 +58,11 @@ class DatabaseHelper {
   Future<int> insertTransaction(TransactionModel transaction) async {
     final db = await database;
     return await db.insert('transactions', transaction.toMap());
+  }
+
+  Future<int> updateTransaction(TransactionModel transaction) async {
+    final db = await database;
+    return await db.update('transactions', transaction.toMap(), where: 'id = ?', whereArgs: [transaction.id]);
   }
 
   Future<List<TransactionModel>> getTransactions() async {
@@ -68,8 +78,8 @@ class DatabaseHelper {
 
   Future<void> deleteCategory(int id) async {
     final db = await database;
-    await db.delete('transactions', where: 'category_id = ?', whereArgs: [id]); // مسح عمليات الصنف
-    await db.delete('categories', where: 'id = ?', whereArgs: [id]); // مسح الصنف
+    await db.delete('transactions', where: 'category_id = ?', whereArgs: [id]);
+    await db.delete('categories', where: 'id = ?', whereArgs: [id]);
   }
 
   Future<void> saveSetting(String key, String value) async {

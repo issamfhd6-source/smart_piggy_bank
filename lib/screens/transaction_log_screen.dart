@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../providers/category_provider.dart';
+import 'transaction_screen.dart';
 
 class TransactionLogScreen extends StatelessWidget {
   const TransactionLogScreen({super.key});
@@ -34,11 +35,22 @@ class TransactionLogScreen extends StatelessWidget {
                   ),
                   title: Text('${cat.name} - ${tx.amount} ${tx.currency}', style: GoogleFonts.tajawal(fontWeight: FontWeight.bold)),
                   subtitle: Text('${DateFormat('yyyy-MM-dd HH:mm').format(tx.date)} | ${tx.priority}', style: GoogleFonts.tajawal()),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red),
-                    onPressed: () {
-                      provider.deleteTransaction(tx.id!);
-                    },
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: const Icon(Icons.edit, color: Colors.blueAccent),
+                        onPressed: () {
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => TransactionScreen(transactionToEdit: tx)));
+                        },
+                      ),
+                      IconButton(
+                        icon: const Icon(Icons.delete, color: Colors.red),
+                        onPressed: () {
+                          provider.deleteTransaction(tx.id!);
+                        },
+                      ),
+                    ],
                   ),
                 ),
               );

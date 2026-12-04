@@ -40,9 +40,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         title: const Text('الآلة الحاسبة'),
         actions: [
           IconButton(
-            icon: const Icon(Icons.check, color: Colors.green),
+            icon: const Icon(Icons.check, color: Colors.green, size: 30),
             onPressed: () {
-              // ترحيل النتيجة للشاشة السابقة
               Navigator.pop(context, double.tryParse(_result) ?? 0.0);
             },
           )
@@ -50,19 +49,44 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       ),
       body: Column(
         children: [
-          Expanded(flex: 2, child: Container(alignment: Alignment.bottomRight, padding: const EdgeInsets.all(20), child: Text(_expression, style: const TextStyle(fontSize: 30, color: Colors.grey)))),
-          Expanded(flex: 1, child: Container(alignment: Alignment.bottomRight, padding: const EdgeInsets.all(20), child: Text(_result, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold)))),
+          Expanded(
+            flex: 2,
+            child: Container(
+              alignment: Alignment.bottomRight,
+              padding: const EdgeInsets.all(20),
+              child: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: Text(_expression, style: const TextStyle(fontSize: 30, color: Colors.grey)),
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 1,
+            child: Container(
+              alignment: Alignment.bottomRight,
+              padding: const EdgeInsets.all(20),
+              child: Text(_result, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Colors.cyanAccent)),
+            ),
+          ),
           Expanded(
             flex: 5,
-            child: GridView.count(
-              crossAxisCount: 4,
-              children: ['C', '÷', '×', '-', '7', '8', '9', '+', '4', '5', '6', '.', '1', '2', '3', '=', '00', '0']
-                  .map((e) => ElevatedButton(
-                        style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2A2A3C)),
-                        onPressed: () => _onButtonPressed(e == '×' ? '*' : e == '÷' ? '/' : e),
-                        child: Text(e, style: const TextStyle(fontSize: 24, color: Colors.white)),
-                      ))
-                  .toList(),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: GridView.count(
+                crossAxisCount: 4,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                children: ['C', '÷', '×', '-', '7', '8', '9', '+', '4', '5', '6', '.', '1', '2', '3', '=', '00', '0']
+                    .map((e) => ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: const Color(0xFF2A2A3C),
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                          ),
+                          onPressed: () => _onButtonPressed(e == '×' ? '*' : e == '÷' ? '/' : e),
+                          child: Text(e, style: const TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold)),
+                        ))
+                    .toList(),
+              ),
             ),
           ),
         ],

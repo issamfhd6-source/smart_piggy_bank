@@ -6,7 +6,7 @@ import '../data/database_helper.dart';
 class CategoryProvider with ChangeNotifier {
   List<CategoryModel> _categories = [];
   List<TransactionModel> _transactions = [];
-  double _exchangeRate = 152.0; // سعر الصرف الافتراضي
+  double _exchangeRate = 152.0; 
   
   List<CategoryModel> get categories => _categories;
   List<TransactionModel> get transactions => _transactions;
@@ -15,7 +15,6 @@ class CategoryProvider with ChangeNotifier {
   Future<void> loadData() async {
     _categories = await DatabaseHelper().getCategories();
     _transactions = await DatabaseHelper().getTransactions();
-    // جلب سعر الصرف المحفوظ من الإعدادات
     final savedRate = await DatabaseHelper().getSetting('exchange_rate');
     if (savedRate != null) {
       _exchangeRate = double.tryParse(savedRate) ?? 152.0;
@@ -23,7 +22,6 @@ class CategoryProvider with ChangeNotifier {
     notifyListeners();
   }
 
-  // دالة لتحديث سعر الصرف في الذاكرة عند تغييره من الإعدادات
   void updateExchangeRate(double newRate) {
     _exchangeRate = newRate;
     notifyListeners();
@@ -39,7 +37,6 @@ class CategoryProvider with ChangeNotifier {
   double calculateCategoryProfit(CategoryModel category) {
     double totalProfit = 0.0;
     final catTransactions = _transactions.where((t) => t.categoryId == category.id && t.type == 'deposit');
-
     for (var t in catTransactions) {
       if (category.profitType == 'unit') {
         totalProfit += (t.quantity * category.profitValue);
@@ -67,46 +64,38 @@ class CategoryProvider with ChangeNotifier {
     return totalDepositsProfit * 0.20;
   }
 
-  // ✅ الدالة المعدلة للحصالة مع التحويل التلقائي
-  Map<String, double> getGeneralPiggyBank() {
+  // ✅ المعادلة المعدلة: 1 جديدة = 100 قديمة
+  Map<String, String> getGeneralPiggyBank() {
     double oldLiraRaw = 0, newLiraRaw = 0, usdRaw = 0;
     
-    // 1. جمع كل الإيداعات وطرح السحوبات لكل عملة (بشكل خام)
     for (var tx in _transactions) {
       double amount = tx.type == 'deposit' ? tx.amount : -tx.amount;
-      
       if (tx.type == 'deposit') {
         final cat = _categories.firstWhere((c) => c.id == tx.categoryId);
         double profit = cat.profitType == 'unit' ? (tx.quantity * cat.profitValue) : ((tx.amount / cat.amountBase) * cat.profitValue);
-        amount -= (profit * 0.20); // خصم التوفير
+        amount -= (profit * 0.20);
       }
-
       if (tx.currency == 'ل.س جديدة') newLiraRaw += amount;
       else if (tx.currency == 'ل.س قديمة') oldLiraRaw += amount;
       else if (tx.currency == 'دولار') usdRaw += amount;
     }
 
-    // 2. التحويل التلقائي: القديمة ÷ 10 = جديدة
-    double convertedOldToNew = oldLiraRaw / 10.0;
-    
-    // 3. مجموع الليرة الجديدة (الجديدة الأصلية + القديمة المحولة)
+    // تحويل القديمة إلى جديدة (÷ 100)
+    double convertedOldToNew = oldLiraRaw / 100.0;
     double totalNewLira = newLiraRaw + convertedOldToNew;
-    
-    // 4. حساب الدولار (إجمالي الليرة الجديدة ÷ سعر الصرف)
     double totalUsd = (totalNewLira / _exchangeRate) + usdRaw;
 
+    // إرجاع النصوص المنسقة برقمين بعد الفاصلة
     return {
-      'ل.س قديمة': oldLiraRaw,
-      'ل.س جديدة': totalNewLira, // رح تعرض المجموع الجديد
-      'دولار': totalUsd,
+      'ل.س قديمة': oldLiraRaw.toStringAsFixed(2),
+      'ل.س جديدة': totalNewLira.toStringAsFixed(2),
+      'دولار': totalUsd.toStringAsFixed(2),
     };
   }
 
   double getTotalSavings() {
     double total = 0;
-    for (var cat in _categories) {
-      total += calculateCategorySavings(cat);
-    }
+    for (var cat in _categories) { total += calculateCategorySavings(cat); }
     return total;
   }
 }

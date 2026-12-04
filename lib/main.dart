@@ -3,22 +3,16 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'providers/category_provider.dart';
 import 'providers/settings_provider.dart';
+import 'providers/product_provider.dart'; // المحرك الجديد
 import 'screens/dashboard_screen.dart';
-// أضف هذا السطر مع الـ imports
-import 'providers/product_provider.dart';
 
-// وداخل دالة main()، ضيف الـ Provider:
-      providers: [
-        ChangeNotifierProvider(create: (_) => CategoryProvider()..loadData()),
-        ChangeNotifierProvider(create: (_) => SettingsProvider()..loadSettings()),
-        ChangeNotifierProvider(create: (_) => ProductProvider()..loadProducts()), // هذا السطر الجديد
-      ],
 void main() {
   runApp(
     MultiProvider(
       providers: [
         ChangeNotifierProvider(create: (_) => CategoryProvider()..loadData()),
         ChangeNotifierProvider(create: (_) => SettingsProvider()..loadSettings()),
+        ChangeNotifierProvider(create: (_) => ProductProvider()..loadProducts()), // المنتجات
       ],
       child: const SmartPiggyBankApp(),
     ),

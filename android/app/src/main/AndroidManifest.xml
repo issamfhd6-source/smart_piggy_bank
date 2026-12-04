@@ -2,7 +2,7 @@
     <application
         android:label="smart_piggy_bank"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        >
         <activity
             android:name=".MainActivity"
             android:exported="true"

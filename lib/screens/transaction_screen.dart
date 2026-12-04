@@ -5,8 +5,9 @@ import '../models/transaction_model.dart';
 import 'calculator_screen.dart';
 
 class TransactionScreen extends StatefulWidget {
-  const TransactionScreen({super.key, this.initialType = 'deposit'});
+  final TransactionModel? transactionToEdit;
   final String initialType;
+  const TransactionScreen({super.key, this.transactionToEdit, this.initialType = 'deposit'});
 
   @override
   State<TransactionScreen> createState() => _TransactionScreenState();
@@ -24,6 +25,14 @@ class _TransactionScreenState extends State<TransactionScreen> {
   void initState() {
     super.initState();
     _type = widget.initialType;
+    if (widget.transactionToEdit != null) {
+      _type = widget.transactionToEdit!.type;
+      _priority = widget.transactionToEdit!.priority;
+      _selectedCatId = widget.transactionToEdit!.categoryId;
+      _amountController.text = widget.transactionToEdit!.amount.toString();
+      _qtyController.text = widget.transactionToEdit!.quantity.toString();
+      _noteController.text = widget.transactionToEdit!.note;
+    }
   }
 
   void _save() async {
@@ -32,6 +41,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
     final cat = provider.categories.firstWhere((c) => c.id == _selectedCatId);
 
     final tx = TransactionModel(
+      id: widget.transactionToEdit?.id,
       categoryId: _selectedCatId!, type: _type,
       amount: double.tryParse(_amountController.text) ?? 0,
       quantity: double.tryParse(_qtyController.text) ?? 0,
@@ -39,7 +49,11 @@ class _TransactionScreenState extends State<TransactionScreen> {
       note: _noteController.text, priority: _priority,
     );
 
-    await provider.addTransaction(tx);
+    if (widget.transactionToEdit == null) {
+      await provider.addTransaction(tx);
+    } else {
+      await provider.updateTransaction(tx);
+    }
     if (mounted) Navigator.pop(context);
   }
 
@@ -55,7 +69,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
     final categories = Provider.of<CategoryProvider>(context).categories;
     
     return Scaffold(
-      appBar: AppBar(title: const Text('عملية جديدة')),
+      appBar: AppBar(title: Text(widget.transactionToEdit == null ? 'عملية جديدة' : 'تعديل العملية')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ListView(
@@ -109,7 +123,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
             ElevatedButton(
               onPressed: _save,
               style: ElevatedButton.styleFrom(backgroundColor: _type == 'deposit' ? Colors.green : Colors.red),
-              child: Text(_type == 'deposit' ? 'تأكيد الإيداع' : 'تأكيد السحب'),
+              child: Text(widget.transactionToEdit == null ? (_type == 'deposit' ? 'تأكيد الإيداع' : 'تأكيد السحب') : 'حفظ التعديلات'),
             ),
           ],
         ),

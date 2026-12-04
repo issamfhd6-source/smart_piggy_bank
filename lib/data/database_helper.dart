@@ -67,7 +67,7 @@ class DatabaseHelper {
 
   Future<String?> getSetting(String key) async {
     final db = await database;
-    final maps = await db.query('settings', where: 'key = ?', whereArgs: [key]);
+   final maps = await db.query('settings', where: 'key = ?', whereArgs: [key]);
     if (maps.isNotEmpty) return maps.first['value'] as String;
     return null;
   }
@@ -76,4 +76,15 @@ class DatabaseHelper {
   await db.delete('transactions');
   await db.delete('categories');
   }
+  // إدخال صنف مع الاحتفاظ برقم الـ ID (للاستيراد)
+Future<void> insertCategoryWithId(CategoryModel category) async {
+  final db = await database;
+  await db.insert('categories', category.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+}
+
+// إدخال عملية مع الاحتفاظ برقم الـ ID (للاستيراد)
+Future<void> insertTransactionWithId(TransactionModel transaction) async {
+  final db = await database;
+  await db.insert('transactions', transaction.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+}
 }

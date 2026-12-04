@@ -4,7 +4,8 @@ import '../providers/category_provider.dart';
 import '../models/category_model.dart';
 
 class AddCategoryScreen extends StatefulWidget {
-  const AddCategoryScreen({super.key});
+  final CategoryModel? categoryToEdit;
+  const AddCategoryScreen({super.key, this.categoryToEdit});
 
   @override
   State<AddCategoryScreen> createState() => _AddCategoryScreenState();
@@ -17,10 +18,23 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
   String _profitType = 'unit';
   String _unitName = 'كيلو';
 
+  @override
+  void initState() {
+    super.initState();
+    if (widget.categoryToEdit != null) {
+      _nameController.text = widget.categoryToEdit!.name;
+      _valueController.text = widget.categoryToEdit!.profitValue.toString();
+      _currency = widget.categoryToEdit!.currency;
+      _profitType = widget.categoryToEdit!.profitType;
+      _unitName = widget.categoryToEdit!.unitName;
+    }
+  }
+
   void _save() async {
     if (_nameController.text.isEmpty || _valueController.text.isEmpty) return;
     
     final cat = CategoryModel(
+      id: widget.categoryToEdit?.id,
       name: _nameController.text,
       currency: _currency,
       profitType: _profitType,
@@ -28,14 +42,18 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
       profitValue: double.tryParse(_valueController.text) ?? 0,
     );
 
-    await Provider.of<CategoryProvider>(context, listen: false).addCategory(cat);
+    if (widget.categoryToEdit == null) {
+      await Provider.of<CategoryProvider>(context, listen: false).addCategory(cat);
+    } else {
+      await Provider.of<CategoryProvider>(context, listen: false).updateCategory(cat);
+    }
     if (mounted) Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('إضافة صنف جديد')),
+      appBar: AppBar(title: Text(widget.categoryToEdit == null ? 'إضافة صنف جديد' : 'تعديل الصنف')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ListView(
@@ -66,6 +84,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
               TextField(
                 decoration: const InputDecoration(labelText: 'اسم الوحدة (كيلو، صحن)'),
                 onChanged: (v) => _unitName = v,
+                controller: TextEditingController(text: _unitName),
               ),
             const SizedBox(height: 10),
             TextField(
@@ -77,7 +96,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
             ElevatedButton(
               onPressed: _save,
               style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00ADB5)),
-              child: const Text('حفظ الصنف'),
+              child: Text(widget.categoryToEdit == null ? 'حفظ الصنف' : 'حفظ التعديلات'),
             ),
           ],
         ),

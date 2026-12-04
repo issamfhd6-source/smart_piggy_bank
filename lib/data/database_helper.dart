@@ -54,7 +54,6 @@ class DatabaseHelper {
     final db = await database;
     return await db.insert('transactions', transaction.toMap());
   }
-
   Future<List<TransactionModel>> getTransactions() async {
     final db = await database;
     final List<Map<String, dynamic>> maps = await db.query('transactions', orderBy: 'date DESC');
@@ -71,5 +70,10 @@ class DatabaseHelper {
     final maps = await db.query('settings', where: 'key = ?', whereArgs: [key]);
     if (maps.isNotEmpty) return maps.first['value'] as String;
     return null;
+  }
+  Future<void> clearAllData() async {
+  final db = await database;
+  await db.delete('transactions');
+  await db.delete('categories');
   }
 }

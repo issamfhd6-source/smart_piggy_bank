@@ -25,36 +25,68 @@ class DashboardScreen extends StatelessWidget {
       body: Consumer<CategoryProvider>(
         builder: (context, provider, child) {
           final piggy = provider.getGeneralPiggyBank();
+          final totalSavings = provider.getTotalSavings();
+          
           return Column(
             children: [
+              // الحصالة العصرية
               Container(
-                margin: const EdgeInsets.all(12),
-                padding: const EdgeInsets.all(16),
+                margin: const EdgeInsets.all(16),
+                padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF2A2A3C),
-                  borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: Colors.cyanAccent, width: 1.5),
+                  gradient: const LinearGradient(colors: [Color(0xFF00ADB5), Color(0xFF005F73)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                  borderRadius: BorderRadius.circular(20),
+                  boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.3), blurRadius: 10, offset: const Offset(0, 5))],
                 ),
                 child: Column(
                   children: [
-                    Text('الحصالة العامة', style: GoogleFonts.tajawal(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.cyanAccent)),
-                    const Divider(color: Colors.grey),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        const Icon(Icons.savings, color: Colors.white, size: 40),
+                        Text('الحصالة العامة', style: GoogleFonts.tajawal(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+                      ],
+                    ),
+                    const SizedBox(height: 15),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
-                        _buildPiggyRow('جديدة', piggy['ل.س جديدة']!),
-                        _buildPiggyRow('قديمة', piggy['ل.س قديمة']!),
-                        _buildPiggyRow('دولار', piggy['دولار']!),
+                        // هنا نمرر النص الجاهز بدل الرقم
+                        _buildMoneyCol('جديدة', piggy['ل.س جديدة']!),
+                        _buildMoneyCol('قديمة', piggy['ل.س قديمة']!),
+                        _buildMoneyCol('دولار', piggy['دولار']!),
+                      ],
+                    ),
+                    const Divider(color: Colors.white54, height: 30),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Icon(Icons.security, color: Colors.amberAccent, size: 20),
+                        const SizedBox(width: 8),
+                        Text('إجمالي التوفير: ${totalSavings.toStringAsFixed(2)}', style: GoogleFonts.tajawal(fontSize: 16, color: Colors.amberAccent, fontWeight: FontWeight.bold)),
                       ],
                     ),
                   ],
                 ),
               ),
+              
+              // أزرار المصاريف كـ Tabs
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  _buildTabBtn(context, 'ضروريات', Colors.redAccent),
+                  _buildTabBtn(context, 'عادية', Colors.orangeAccent),
+                  _buildTabBtn(context, 'كماليات', Colors.blueAccent),
+                ],
+              ),
+              const SizedBox(height: 10),
+
+              // قائمة الأصناف
               Expanded(
                 child: provider.categories.isEmpty
                     ? const Center(child: Text('لا توجد أصناف، أضف صنفاً جديداً للبدء'))
                     : ListView.builder(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         itemCount: provider.categories.length,
                         itemBuilder: (context, index) {
                           final cat = provider.categories[index];
@@ -72,33 +104,24 @@ class DashboardScreen extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   const SizedBox(height: 5),
-                                  Text('الربح: ${profit.toStringAsFixed(2)} ${cat.currency}', style: GoogleFonts.tajawal(fontSize: 15)),
+                                  Text('الرصيد المتبقي: ${profit.toStringAsFixed(2)} ${cat.currency}', style: GoogleFonts.tajawal(fontSize: 15)),
                                   Text('التوفير (20%): ${savings.toStringAsFixed(2)}', style: GoogleFonts.tajawal(fontSize: 15, color: Colors.greenAccent)),
                                 ],
                               ),
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  IconButton(
-                                    icon: const Icon(Icons.edit, color: Colors.blueAccent),
-                                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddCategoryScreen(categoryToEdit: cat))),
-                                  ),
-                                  IconButton(
-                                    icon: const Icon(Icons.delete, color: Colors.redAccent),
-                                    onPressed: () {
-                                      showDialog(
-                                        context: context,
-                                        builder: (ctx) => AlertDialog(
-                                          title: const Text('حذف الصنف'),
-                                          content: const Text('هل تريد حذف هذا الصنف وجميع عملياته؟'),
-                                          actions: [
-                                            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-                                            TextButton(onPressed: () { provider.deleteCategory(cat.id!); Navigator.pop(ctx); }, child: const Text('حذف', style: TextStyle(color: Colors.red))),
-                                          ],
-                                        ),
-                                      );
-                                    },
-                                  ),
+                                  IconButton(icon: const Icon(Icons.edit, color: Colors.blueAccent), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddCategoryScreen(categoryToEdit: cat)))),
+                                  IconButton(icon: const Icon(Icons.delete, color: Colors.redAccent), onPressed: () {
+                                    showDialog(context: context, builder: (ctx) => AlertDialog(
+                                      title: const Text('حذف الصنف'),
+                                      content: const Text('هل تريد حذف هذا الصنف وجميع عملياته؟'),
+                                      actions: [
+                                        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+                                        TextButton(onPressed: () { provider.deleteCategory(cat.id!); Navigator.pop(ctx); }, child: const Text('حذف', style: TextStyle(color: Colors.red))),
+                                      ],
+                                    ));
+                                  }),
                                 ],
                               ),
                             ),
@@ -125,12 +148,21 @@ class DashboardScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildPiggyRow(String label, double amount) {
+  // خلينا نستقبل النص (String) بدل الرقم عشان نعرض الرقمين بعد الفاصلة
+  Widget _buildMoneyCol(String label, String amount) {
     return Column(
       children: [
-        Text(label, style: GoogleFonts.tajawal(fontSize: 14, color: Colors.grey)),
-        Text(amount.toStringAsFixed(0), style: GoogleFonts.tajawal(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+        Text(label, style: GoogleFonts.tajawal(fontSize: 14, color: Colors.white70)),
+        Text(amount, style: GoogleFonts.tajawal(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
       ],
+    );
+  }
+
+  Widget _buildTabBtn(BuildContext context, String priority, Color color) {
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(backgroundColor: color.withOpacity(0.2), foregroundColor: color, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10))),
+      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen(initialType: 'withdraw'))),
+      child: Text(priority, style: GoogleFonts.tajawal(fontWeight: FontWeight.bold)),
     );
   }
 }

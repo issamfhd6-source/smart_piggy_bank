@@ -26,6 +26,12 @@ class CategoryProvider with ChangeNotifier {
     await loadData();
   }
 
+  Future<void> deleteTransaction(int id) async {
+    await DatabaseHelper().deleteTransaction(id);
+    await loadData();
+  }
+
+  // حساب ربح الصنف
   double calculateCategoryProfit(CategoryModel category) {
     double totalProfit = 0.0;
     final catTransactions = _transactions.where((t) => t.categoryId == category.id && t.type == 'deposit');
@@ -40,7 +46,20 @@ class CategoryProvider with ChangeNotifier {
     return totalProfit;
   }
 
+  // حساب توفير 20%
   double calculateCategorySavings(CategoryModel category) {
     return calculateCategoryProfit(category) * 0.20;
+  }
+
+  // حساب إجمالي الأرباح لكل عملة (للعرض بالشاشة الرئيسية)
+  Map<String, double> getTotalProfitsByCurrency() {
+    double newLira = 0, oldLira = 0, usd = 0;
+    for (var cat in _categories) {
+      double profit = calculateCategoryProfit(cat);
+      if (cat.currency == 'ل.س جديدة') newLira += profit;
+      else if (cat.currency == 'ل.س قديمة') oldLira += profit;
+      else if (cat.currency == 'دولار') usd += profit;
+    }
+    return {'ل.س جديدة': newLira, 'ل.س قديمة': oldLira, 'دولار': usd};
   }
 }

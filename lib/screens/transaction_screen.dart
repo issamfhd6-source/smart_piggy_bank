@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/category_provider.dart';
 import '../models/transaction_model.dart';
+import 'calculator_screen.dart';
 
 class TransactionScreen extends StatefulWidget {
   const TransactionScreen({super.key});
@@ -12,6 +13,7 @@ class TransactionScreen extends StatefulWidget {
 
 class _TransactionScreenState extends State<TransactionScreen> {
   String _type = 'deposit';
+  String _priority = 'عادية';
   int? _selectedCatId;
   final _amountController = TextEditingController();
   final _qtyController = TextEditingController();
@@ -30,10 +32,20 @@ class _TransactionScreenState extends State<TransactionScreen> {
       currency: cat.currency,
       date: DateTime.now(),
       note: _noteController.text,
+      priority: _priority,
     );
 
     await provider.addTransaction(tx);
     if (mounted) Navigator.pop(context);
+  }
+
+  void _openCalculator() async {
+    final result = await Navigator.push(context, MaterialPageRoute(builder: (_) => const CalculatorScreen()));
+    if (result != null) {
+      setState(() {
+        _amountController.text = result.toString();
+      });
+    }
   }
 
   @override
@@ -56,6 +68,17 @@ class _TransactionScreenState extends State<TransactionScreen> {
               decoration: const InputDecoration(labelText: 'نوع العملية'),
             ),
             const SizedBox(height: 10),
+            DropdownButtonFormField<String>(
+              value: _priority,
+              items: const [
+                DropdownMenuItem(value: 'ضروريات', child: Text('ضروريات')),
+                DropdownMenuItem(value: 'عادية', child: Text('عادية')),
+                DropdownMenuItem(value: 'كماليات', child: Text('كماليات')),
+              ],
+              onChanged: (v) => setState(() => _priority = v!),
+              decoration: const InputDecoration(labelText: 'الأولوية'),
+            ),
+            const SizedBox(height: 10),
             DropdownButtonFormField<int>(
               value: _selectedCatId,
               items: categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
@@ -66,14 +89,17 @@ class _TransactionScreenState extends State<TransactionScreen> {
             TextField(
               controller: _amountController,
               keyboardType: TextInputType.number,
-              decoration: const InputDecoration(labelText: 'المبلغ الإجمالي'),
+              decoration: InputDecoration(
+                labelText: 'المبلغ الإجمالي',
+                suffixIcon: IconButton(icon: const Icon(Icons.calculate), onPressed: _openCalculator),
+              ),
             ),
             const SizedBox(height: 10),
             if (_type == 'deposit')
               TextField(
                 controller: _qtyController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(labelText: 'الكمية المباعة (إذا كان الربح بالوحدة)'),
+                decoration: const InputDecoration(labelText: 'الكمية المباعة'),
               ),
             const SizedBox(height: 10),
             TextField(

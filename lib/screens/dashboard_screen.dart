@@ -27,7 +27,6 @@ class DashboardScreen extends StatelessWidget {
           final piggy = provider.getGeneralPiggyBank();
           return Column(
             children: [
-              // كرت الحصالة العامة
               Container(
                 margin: const EdgeInsets.all(12),
                 padding: const EdgeInsets.all(16),
@@ -48,18 +47,6 @@ class DashboardScreen extends StatelessWidget {
                         _buildPiggyRow('دولار', piggy['دولار']!),
                       ],
                     ),
-                  ],
-                ),
-              ),
-              // أزرار المصاريف
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    _buildExpenseBtn(context, 'ضروريات', Colors.red),
-                    _buildExpenseBtn(context, 'عادية', Colors.orange),
-                    _buildExpenseBtn(context, 'كماليات', Colors.blue),
                   ],
                 ),
               ),
@@ -89,21 +76,30 @@ class DashboardScreen extends StatelessWidget {
                                   Text('التوفير (20%): ${savings.toStringAsFixed(2)}', style: GoogleFonts.tajawal(fontSize: 15, color: Colors.greenAccent)),
                                 ],
                               ),
-                              trailing: IconButton(
-                                icon: const Icon(Icons.delete, color: Colors.redAccent),
-                                onPressed: () {
-                                  showDialog(
-                                    context: context,
-                                    builder: (ctx) => AlertDialog(
-                                      title: const Text('حذف الصنف'),
-                                      content: const Text('هل تريد حذف هذا الصنف وجميع عملياته؟'),
-                                      actions: [
-                                        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
-                                        TextButton(onPressed: () { provider.deleteCategory(cat.id!); Navigator.pop(ctx); }, child: const Text('حذف', style: TextStyle(color: Colors.red))),
-                                      ],
-                                    ),
-                                  );
-                                },
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.edit, color: Colors.blueAccent),
+                                    onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => AddCategoryScreen(categoryToEdit: cat))),
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.delete, color: Colors.redAccent),
+                                    onPressed: () {
+                                      showDialog(
+                                        context: context,
+                                        builder: (ctx) => AlertDialog(
+                                          title: const Text('حذف الصنف'),
+                                          content: const Text('هل تريد حذف هذا الصنف وجميع عملياته؟'),
+                                          actions: [
+                                            TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
+                                            TextButton(onPressed: () { provider.deleteCategory(cat.id!); Navigator.pop(ctx); }, child: const Text('حذف', style: TextStyle(color: Colors.red))),
+                                          ],
+                                        ),
+                                      );
+                                    },
+                                  ),
+                                ],
                               ),
                             ),
                           );
@@ -117,33 +113,13 @@ class DashboardScreen extends StatelessWidget {
       floatingActionButton: Column(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          FloatingActionButton(
-            heroTag: 'calc',
-            backgroundColor: Colors.purpleAccent,
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalculatorScreen())),
-            child: const Icon(Icons.calculate),
-          ),
+          FloatingActionButton(heroTag: 'calc', backgroundColor: Colors.purpleAccent, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CalculatorScreen())), child: const Icon(Icons.calculate)),
           const SizedBox(height: 10),
-          FloatingActionButton(
-            heroTag: 'log',
-            backgroundColor: Colors.purple,
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())),
-            child: const Icon(Icons.list),
-          ),
+          FloatingActionButton(heroTag: 'log', backgroundColor: Colors.purple, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())), child: const Icon(Icons.list)),
           const SizedBox(height: 10),
-          FloatingActionButton(
-            heroTag: 'add_cat',
-            backgroundColor: Colors.orange,
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddCategoryScreen())),
-            child: const Icon(Icons.add),
-          ),
+          FloatingActionButton(heroTag: 'add_cat', backgroundColor: Colors.orange, onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AddCategoryScreen())), child: const Icon(Icons.add)),
           const SizedBox(height: 10),
-          FloatingActionButton(
-            heroTag: 'add_tx',
-            backgroundColor: const Color(0xFF00ADB5),
-            onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen())),
-            child: const Icon(Icons.swap_horiz),
-          ),
+          FloatingActionButton(heroTag: 'add_tx', backgroundColor: const Color(0xFF00ADB5), onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen())), child: const Icon(Icons.swap_horiz)),
         ],
       ),
     );
@@ -155,14 +131,6 @@ class DashboardScreen extends StatelessWidget {
         Text(label, style: GoogleFonts.tajawal(fontSize: 14, color: Colors.grey)),
         Text(amount.toStringAsFixed(0), style: GoogleFonts.tajawal(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
       ],
-    );
-  }
-
-  Widget _buildExpenseBtn(BuildContext context, String priority, Color color) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(backgroundColor: color.withOpacity(0.3), foregroundColor: Colors.white),
-      onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen(initialType: 'withdraw'))),
-      child: Text(priority),
     );
   }
 }

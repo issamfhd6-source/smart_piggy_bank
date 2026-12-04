@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:math_expressions/math_expressions.dart';
 
 class CalculatorScreen extends StatefulWidget {
   const CalculatorScreen({super.key});
@@ -18,9 +19,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         _result = '0';
       } else if (value == '=') {
         try {
-          // منطق بسيط لحساب النتيجة (يفضل استخدام مكتبة math_expressions للإنتاج)
-          _result = _expression.replaceAll('×', '*').replaceAll('÷', '/');
-          // ملاحظة: هذا تبسيط، لحساب معقد يفضل مكتبة
+          Parser p = Parser();
+          Expression exp = p.parse(_expression);
+          ContextModel cm = ContextModel();
+          double eval = exp.evaluate(EvaluationType.REAL, cm);
+          _result = eval.toStringAsFixed(2);
         } catch (e) {
           _result = 'خطأ';
         }
@@ -39,6 +42,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           IconButton(
             icon: const Icon(Icons.check, color: Colors.green),
             onPressed: () {
+              // ترحيل النتيجة للشاشة السابقة
               Navigator.pop(context, double.tryParse(_result) ?? 0.0);
             },
           )
@@ -46,22 +50,8 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
       ),
       body: Column(
         children: [
-          Expanded(
-            flex: 2,
-            child: Container(
-              alignment: Alignment.bottomRight,
-              padding: const EdgeInsets.all(20),
-              child: Text(_expression, style: const TextStyle(fontSize: 30, color: Colors.grey)),
-            ),
-          ),
-          Expanded(
-            flex: 1,
-            child: Container(
-              alignment: Alignment.bottomRight,
-              padding: const EdgeInsets.all(20),
-              child: Text(_result, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold)),
-            ),
-          ),
+          Expanded(flex: 2, child: Container(alignment: Alignment.bottomRight, padding: const EdgeInsets.all(20), child: Text(_expression, style: const TextStyle(fontSize: 30, color: Colors.grey)))),
+          Expanded(flex: 1, child: Container(alignment: Alignment.bottomRight, padding: const EdgeInsets.all(20), child: Text(_result, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold)))),
           Expanded(
             flex: 5,
             child: GridView.count(
@@ -69,7 +59,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
               children: ['C', '÷', '×', '-', '7', '8', '9', '+', '4', '5', '6', '.', '1', '2', '3', '=', '00', '0']
                   .map((e) => ElevatedButton(
                         style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF2A2A3C)),
-                        onPressed: () => _onButtonPressed(e),
+                        onPressed: () => _onButtonPressed(e == '×' ? '*' : e == '÷' ? '/' : e),
                         child: Text(e, style: const TextStyle(fontSize: 24, color: Colors.white)),
                       ))
                   .toList(),

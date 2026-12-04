@@ -78,7 +78,7 @@ class DatabaseHelper {
   }
   // إدخال صنف مع الاحتفاظ برقم الـ ID (للاستيراد)
 Future<void> insertCategoryWithId(CategoryModel category) async {
-  final db = await database;
+final db = await database;
   await db.insert('categories', category.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
 }
 
@@ -87,4 +87,8 @@ Future<void> insertTransactionWithId(TransactionModel transaction) async {
   final db = await database;
   await db.insert('transactions', transaction.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
 }
+  Future<void> deleteTransaction(int id) async {
+  final db = await database;
+  await db.delete('transactions', where: 'id = ?', whereArgs: [id]);
+  }
 }

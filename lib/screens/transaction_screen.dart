@@ -1,13 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/category_provider.dart';
+import '../models/category_model.dart';
 import '../models/transaction_model.dart';
 import 'calculator_screen.dart';
 
 class TransactionScreen extends StatefulWidget {
   final TransactionModel? transactionToEdit;
   final String initialType;
-  final int? initialCategoryId; // باراميتر جديد
+  final int? initialCategoryId;
 
   const TransactionScreen({super.key, this.transactionToEdit, this.initialType = 'deposit', this.initialCategoryId});
 
@@ -30,7 +31,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
   void initState() {
     super.initState();
     _type = widget.initialType;
-    _selectedCatId = widget.initialCategoryId; // تعيين الصنف المبدئي
+    _selectedCatId = widget.initialCategoryId;
     
     if (widget.transactionToEdit != null) {
       _type = widget.transactionToEdit!.type;
@@ -48,7 +49,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
   void _save() async {
     if (_selectedCatId == null || _amountController.text.isEmpty) return;
     final provider = Provider.of<CategoryProvider>(context, listen: false);
-    final cat = provider.categories.firstWhere((c) => c.id == _selectedCatId);
+    final cat = provider.categories.firstWhere((c) => c.id == _selectedCatId, orElse: () => CategoryModel(id: -1, name: 'صندوق التوفير', currency: 'ل.س جديدة', profitType: 'unit', profitValue: 0));
     
     double requestedAmount = double.tryParse(_amountController.text) ?? 0;
     double availableInCat = provider.calculateCategoryProfit(cat);
@@ -62,7 +63,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
     _executeSave(requestedAmount, overrideCatId: _selectedCatId);
   }
 
-  void _showShortfallDialog(CategoryProvider provider, cat, double shortfall, double totalRequested) {
+  void _showShortfallDialog(CategoryProvider provider, CategoryModel cat, double shortfall, double totalRequested) {
     int? secondCatId;
     showDialog(
       context: context,
@@ -101,7 +102,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
   void _executeSave(double amountToSave, {int? overrideCatId}) async {
     final provider = Provider.of<CategoryProvider>(context, listen: false);
     final catId = overrideCatId ?? _selectedCatId!;
-    final cat = provider.categories.firstWhere((c) => c.id == catId);
+    final cat = provider.categories.firstWhere((c) => c.id == catId, orElse: () => CategoryModel(id: -1, name: 'صندوق التوفير', currency: 'ل.س جديدة', profitType: 'unit', profitValue: 0));
 
     final tx = TransactionModel(
       id: overrideCatId == _selectedCatId ? widget.transactionToEdit?.id : null,
@@ -133,14 +134,13 @@ class _TransactionScreenState extends State<TransactionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // نضيف صندوق التوفير للقائمة عشان يظهر
     List<CategoryModel> categories = List.from(Provider.of<CategoryProvider>(context).categories);
     if (!categories.any((c) => c.id == -1)) {
-      categories.add(CategoryModel(id: -1, name: 'صندوق التوفير', currency: 'ل.س جديدة', profitType: 'unit', profitValue: 0, unitName: ''));
+      categories.add(CategoryModel(id: -1, name: 'صندوق التوفير', currency: 'ل.س جديدة', profitType: 'unit', profitValue: 0));
     }
 
     final provider = Provider.of<CategoryProvider>(context);
-    final selectedCat = _selectedCatId != null ? categories.firstWhere((c) => c.id == _selectedCatId) : null;
+    final selectedCat = _selectedCatId != null ? categories.firstWhere((c) => c.id == _selectedCatId, orElse: () => categories.first) : null;
     final available = selectedCat != null ? provider.calculateCategoryProfit(selectedCat) : 0.0;
     
     return Scaffold(
@@ -161,7 +161,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
             const SizedBox(height: 10),
             DropdownButtonFormField<int>(
               value: _selectedCatId,
-              items: categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+              items: categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(), // <--- هنا التعديل
               onChanged: (v) => setState(() => _selectedCatId = v),
               decoration: InputDecoration(
                 labelText: 'الصنف',

@@ -7,7 +7,9 @@ import 'calculator_screen.dart';
 class TransactionScreen extends StatefulWidget {
   final TransactionModel? transactionToEdit;
   final String initialType;
-  const TransactionScreen({super.key, this.transactionToEdit, this.initialType = 'deposit'});
+  final int? initialCategoryId; // باراميتر جديد
+
+  const TransactionScreen({super.key, this.transactionToEdit, this.initialType = 'deposit', this.initialCategoryId});
 
   @override
   State<TransactionScreen> createState() => _TransactionScreenState();
@@ -28,6 +30,8 @@ class _TransactionScreenState extends State<TransactionScreen> {
   void initState() {
     super.initState();
     _type = widget.initialType;
+    _selectedCatId = widget.initialCategoryId; // تعيين الصنف المبدئي
+    
     if (widget.transactionToEdit != null) {
       _type = widget.transactionToEdit!.type;
       _priority = widget.transactionToEdit!.priority;
@@ -49,7 +53,6 @@ class _TransactionScreenState extends State<TransactionScreen> {
     double requestedAmount = double.tryParse(_amountController.text) ?? 0;
     double availableInCat = provider.calculateCategoryProfit(cat);
 
-    // 🛑 الحماية الصارمة من السحب الزائد
     if (_type == 'withdraw' && requestedAmount > availableInCat && widget.transactionToEdit == null) {
       double shortfall = requestedAmount - availableInCat;
       _showShortfallDialog(provider, cat, shortfall, requestedAmount);
@@ -59,7 +62,6 @@ class _TransactionScreenState extends State<TransactionScreen> {
     _executeSave(requestedAmount, overrideCatId: _selectedCatId);
   }
 
-  // النافذة الذكية للسحب
   void _showShortfallDialog(CategoryProvider provider, cat, double shortfall, double totalRequested) {
     int? secondCatId;
     showDialog(
@@ -72,12 +74,9 @@ class _TransactionScreenState extends State<TransactionScreen> {
             children: [
               Text('رصيد (${cat.name}) هو ${provider.calculateCategoryProfit(cat).toStringAsFixed(2)} فقط.\nينقصك: ${shortfall.toStringAsFixed(2)}.'),
               const SizedBox(height: 15),
-              const Text('يمكنك سحب الناقص من التوفير أو من صنف آخر:', style: TextStyle(fontWeight: FontWeight.bold)),
-              const SizedBox(height: 10),
-              // خيار السحب من صنف آخر
               DropdownButtonFormField<int>(
                 decoration: const InputDecoration(labelText: 'اختر صنف آخر للسحب منه'),
-                items: provider.categories.where((c) => c.id != cat.id).map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
+                items: provider.categories.where((c) => c.id != cat.id && c.id != -1).map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))).toList(),
                 onChanged: (v) => secondCatId = v,
               ),
             ],
@@ -88,12 +87,11 @@ class _TransactionScreenState extends State<TransactionScreen> {
           TextButton(
             onPressed: () {
               Navigator.pop(ctx);
-              // السحب من الصنف الأول (كامل الرصيد) + السحب من الصنف الثاني (الناقص)
               _executeSave(provider.calculateCategoryProfit(cat), overrideCatId: cat.id);
               if (secondCatId != null) _executeSave(shortfall, overrideCatId: secondCatId!);
               if (mounted) Navigator.pop(context);
             },
-            child: const Text('تأكيد السحب من الصنفين', style: TextStyle(color: Colors.cyanAccent)),
+            child: const Text('تأكيد السحب', style: TextStyle(color: Colors.cyanAccent)),
           ),
         ],
       ),
@@ -135,7 +133,12 @@ class _TransactionScreenState extends State<TransactionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final categories = Provider.of<CategoryProvider>(context).categories;
+    // نضيف صندوق التوفير للقائمة عشان يظهر
+    List<CategoryModel> categories = List.from(Provider.of<CategoryProvider>(context).categories);
+    if (!categories.any((c) => c.id == -1)) {
+      categories.add(CategoryModel(id: -1, name: 'صندوق التوفير', currency: 'ل.س جديدة', profitType: 'unit', profitValue: 0, unitName: ''));
+    }
+
     final provider = Provider.of<CategoryProvider>(context);
     final selectedCat = _selectedCatId != null ? categories.firstWhere((c) => c.id == _selectedCatId) : null;
     final available = selectedCat != null ? provider.calculateCategoryProfit(selectedCat) : 0.0;

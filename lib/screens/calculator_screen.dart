@@ -33,6 +33,23 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
     });
   }
 
+  Widget _buildBtn(String text, {Color color = const Color(0xFF2A2A3C)}) {
+    return Expanded(
+      child: Padding(
+        padding: const EdgeInsets.all(4.0),
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: color,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            padding: EdgeInsets.zero,
+          ),
+          onPressed: () => _onButtonPressed(text == '×' ? '*' : text == '÷' ? '/' : text),
+          child: Text(text, style: const TextStyle(fontSize: 22, color: Colors.white, fontWeight: FontWeight.bold)),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -41,52 +58,39 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         actions: [
           IconButton(
             icon: const Icon(Icons.check, color: Colors.green, size: 30),
-            onPressed: () {
-              Navigator.pop(context, double.tryParse(_result) ?? 0.0);
-            },
+            onPressed: () => Navigator.pop(context, double.tryParse(_result) ?? 0.0),
           )
         ],
       ),
       body: Column(
         children: [
+          // شاشة العرض
           Expanded(
             flex: 2,
             child: Container(
               alignment: Alignment.bottomRight,
               padding: const EdgeInsets.all(20),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Text(_expression, style: const TextStyle(fontSize: 30, color: Colors.grey)),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.end,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  SingleChildScrollView(scrollDirection: Axis.horizontal, child: Text(_expression, style: const TextStyle(fontSize: 28, color: Colors.grey))),
+                  Text(_result, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Colors.cyanAccent)),
+                ],
               ),
             ),
           ),
-          Expanded(
-            flex: 1,
-            child: Container(
-              alignment: Alignment.bottomRight,
-              padding: const EdgeInsets.all(20),
-              child: Text(_result, style: const TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Colors.cyanAccent)),
-            ),
-          ),
+          // الأزرار
           Expanded(
             flex: 5,
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: GridView.count(
-                crossAxisCount: 4,
-                mainAxisSpacing: 8,
-                crossAxisSpacing: 8,
-                children: ['C', '÷', '×', '-', '7', '8', '9', '+', '4', '5', '6', '.', '1', '2', '3', '=', '00', '0']
-                    .map((e) => ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF2A2A3C),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onPressed: () => _onButtonPressed(e == '×' ? '*' : e == '÷' ? '/' : e),
-                          child: Text(e, style: const TextStyle(fontSize: 24, color: Colors.white, fontWeight: FontWeight.bold)),
-                        ))
-                    .toList(),
-              ),
+            child: Column(
+              children: [
+                Row(children: [_buildBtn('C', color: Colors.red.shade700), _buildBtn('%'), _buildBtn('÷'), _buildBtn('×')]),
+                Row(children: [_buildBtn('7'), _buildBtn('8'), _buildBtn('9'), _buildBtn('-')]),
+                Row(children: [_buildBtn('4'), _buildBtn('5'), _buildBtn('6'), _buildBtn('+')]),
+                Row(children: [_buildBtn('1'), _buildBtn('2'), _buildBtn('3'), _buildBtn('=')]),
+                Row(children: [_buildBtn('00'), _buildBtn('0'), _buildBtn('.'), _buildBtn('')]),
+              ],
             ),
           ),
         ],

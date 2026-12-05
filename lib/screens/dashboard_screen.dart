@@ -46,7 +46,6 @@ class DashboardScreen extends StatelessWidget {
             ListTile(leading: const Icon(Icons.inventory, color: Colors.blueAccent), title: const Text('المنتجات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductsScreen())); }),
             ListTile(leading: const Icon(Icons.list, color: Colors.purple), title: const Text('سجل العمليات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())); }),
             const Divider(color: Colors.white24),
-            // إضافة صنف جديد من القائمة
             ListTile(leading: const Icon(Icons.add_box, color: Colors.orange), title: const Text('إضافة صنف جديد'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const AddCategoryScreen())); }),
             ListTile(leading: const Icon(Icons.settings, color: Colors.grey), title: const Text('الإعدادات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())); }),
           ],
@@ -55,10 +54,11 @@ class DashboardScreen extends StatelessWidget {
       body: Consumer<CategoryProvider>(
         builder: (context, provider, child) {
           final piggy = provider.getGeneralPiggyBank();
-          final totalSavings = provider.getTotalSavings();
+          final availableSavings = provider.getAvailableSavings();
           
           return Column(
             children: [
+              // الحصالة العامة
               Container(
                 margin: const EdgeInsets.all(16),
                 padding: const EdgeInsets.all(20),
@@ -85,19 +85,48 @@ class DashboardScreen extends StatelessWidget {
                         _buildMoneyCol('دولار', piggy['دولار']!),
                       ],
                     ),
-                    const Divider(color: Colors.white54, height: 30),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.security, color: Colors.amberAccent, size: 20),
-                        const SizedBox(width: 8),
-                        Text('إجمالي التوفير: ${totalSavings.toStringAsFixed(2)}', style: GoogleFonts.tajawal(fontSize: 16, color: Colors.amberAccent, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
                   ],
                 ),
               ),
               
+              // كرت صندوق التوفير
+              Container(
+                margin: const EdgeInsets.symmetric(horizontal: 16),
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF2A2A3C),
+                  borderRadius: BorderRadius.circular(15),
+                  border: Border.all(color: Colors.amberAccent, width: 1.5),
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.security, color: Colors.amberAccent, size: 30),
+                        const SizedBox(width: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('صندوق التوفير', style: GoogleFonts.tajawal(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.amberAccent)),
+                            Text('${availableSavings.toStringAsFixed(2)} ل.س جديدة', style: GoogleFonts.tajawal(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
+                          ],
+                        ),
+                      ],
+                    ),
+                    ElevatedButton(
+                      style: ElevatedButton.styleFrom(backgroundColor: Colors.amberAccent, foregroundColor: Colors.black),
+                      onPressed: () {
+                        Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionScreen(initialType: 'withdraw', initialCategoryId: -1)));
+                      },
+                      child: const Text('سحب', style: TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+
+              // قائمة الأصناف
               Expanded(
                 child: provider.categories.isEmpty
                     ? const Center(child: Text('لا توجد أصناف، أضف صنفاً جديداً للبدء'))

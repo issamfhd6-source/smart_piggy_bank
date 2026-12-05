@@ -7,8 +7,6 @@ import 'add_category_screen.dart';
 import 'settings_screen.dart';
 import 'transaction_log_screen.dart';
 import 'calculator_screen.dart';
-import 'products_screen.dart';
-import 'pos_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
@@ -42,12 +40,10 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
             ListTile(leading: const Icon(Icons.dashboard, color: Colors.cyan), title: const Text('الرئيسية'), onTap: () => Navigator.pop(context)),
-            ListTile(leading: const Icon(Icons.point_of_sale, color: Colors.green), title: const Text('نقاط البيع (فاتورة)'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const PosScreen())); }),
-            ListTile(leading: const Icon(Icons.inventory, color: Colors.blueAccent), title: const Text('المنتجات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const ProductsScreen())); }),
             ListTile(leading: const Icon(Icons.list, color: Colors.purple), title: const Text('سجل العمليات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const TransactionLogScreen())); }),
             const Divider(color: Colors.white24),
             ListTile(leading: const Icon(Icons.add_box, color: Colors.orange), title: const Text('إضافة صنف جديد'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const AddCategoryScreen())); }),
-            ListTile(leading: const Icon(Icons.settings, color: Colors.grey), title: const Text('الإعدادات'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())); }),
+            ListTile(leading: const Icon(Icons.settings, color: Colors.grey), title: const Text('الإعدادات والنسخ الاحتياطي'), onTap: () { Navigator.pop(context); Navigator.push(context, MaterialPageRoute(builder: (_) => const SettingsScreen())); }),
           ],
         ),
       ),
@@ -58,7 +54,6 @@ class DashboardScreen extends StatelessWidget {
           
           return Column(
             children: [
-              // الحصالة العامة
               Container(
                 margin: const EdgeInsets.all(16),
                 padding: const EdgeInsets.all(20),
@@ -126,7 +121,6 @@ class DashboardScreen extends StatelessWidget {
               ),
               const SizedBox(height: 10),
 
-              // قائمة الأصناف
               Expanded(
                 child: provider.categories.isEmpty
                     ? const Center(child: Text('لا توجد أصناف، أضف صنفاً جديداً للبدء'))

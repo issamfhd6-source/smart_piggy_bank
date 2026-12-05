@@ -16,9 +16,7 @@ class CategoryProvider with ChangeNotifier {
     _categories = await DatabaseHelper().getCategories();
     _transactions = await DatabaseHelper().getTransactions();
     final savedRate = await DatabaseHelper().getSetting('exchange_rate');
-    if (savedRate != null) {
-      _exchangeRate = double.tryParse(savedRate) ?? 152.0;
-    }
+    if (savedRate != null) _exchangeRate = double.tryParse(savedRate) ?? 152.0;
     notifyListeners();
   }
 
@@ -35,40 +33,48 @@ class CategoryProvider with ChangeNotifier {
   Future<void> deleteCategory(int id) async { await DatabaseHelper().deleteCategory(id); await loadData(); }
 
   double calculateCategoryProfit(CategoryModel category) {
+    // إذا كان الصنف هو صندوق التوفير (-1)، نرجع الرصيد المتاح من التوفير
+    if (category.id == -1) return getAvailableSavings();
+
     double totalProfit = 0.0;
     final catTransactions = _transactions.where((t) => t.categoryId == category.id && t.type == 'deposit');
     for (var t in catTransactions) {
-      if (category.profitType == 'unit') {
-        totalProfit += (t.quantity * category.profitValue);
-      } else {
-        totalProfit += ((t.amount / category.amountBase) * category.profitValue);
-      }
+      if (category.profitType == 'unit') totalProfit += (t.quantity * category.profitValue);
+      else totalProfit += ((t.amount / category.amountBase) * category.profitValue);
     }
     final catWithdraws = _transactions.where((t) => t.categoryId == category.id && t.type == 'withdraw');
-    for (var t in catWithdraws) {
-      totalProfit -= t.amount;
-    }
+    for (var t in catWithdraws) totalProfit -= t.amount;
     return totalProfit;
   }
 
   double calculateCategorySavings(CategoryModel category) {
+    if (category.id == -1) return 0; // التوفير ما بيحسب توفير لنفسو
     double totalDepositsProfit = 0.0;
     final catDeposits = _transactions.where((t) => t.categoryId == category.id && t.type == 'deposit');
     for (var t in catDeposits) {
-      if (category.profitType == 'unit') {
-        totalDepositsProfit += (t.quantity * category.profitValue);
-      } else {
-        totalDepositsProfit += ((t.amount / category.amountBase) * category.profitValue);
-      }
+      if (category.profitType == 'unit') totalDepositsProfit += (t.quantity * category.profitValue);
+      else totalDepositsProfit += ((t.amount / category.amountBase) * category.profitValue);
     }
     return totalDepositsProfit * 0.20;
   }
 
-  // ✅ المعادلة المعدلة: 1 جديدة = 100 قديمة
+  // حساب الرصيد المتاح من التوفير (20% - المسحوبات من التوفير)
+  double getAvailableSavings() {
+    double totalSaved = 0;
+    for (var cat in _categories) {
+      if (cat.id != -1) totalSaved += calculateCategorySavings(cat);
+    }
+    // طرح المبالغ يلي انسحبت من صندوق التوفير
+    final savingsWithdraws = _transactions.where((t) => t.categoryId == -1 && t.type == 'withdraw');
+    for (var t in savingsWithdraws) totalSaved -= t.amount;
+    
+    return totalSaved < 0 ? 0 : totalSaved; // منع السالب
+  }
+
   Map<String, String> getGeneralPiggyBank() {
     double oldLiraRaw = 0, newLiraRaw = 0, usdRaw = 0;
-    
     for (var tx in _transactions) {
+      if (tx.categoryId == -1) continue; // صندوق التوفير ما بينحسب بالحصالة العامة
       double amount = tx.type == 'deposit' ? tx.amount : -tx.amount;
       if (tx.type == 'deposit') {
         final cat = _categories.firstWhere((c) => c.id == tx.categoryId);
@@ -79,23 +85,14 @@ class CategoryProvider with ChangeNotifier {
       else if (tx.currency == 'ل.س قديمة') oldLiraRaw += amount;
       else if (tx.currency == 'دولار') usdRaw += amount;
     }
-
-    // تحويل القديمة إلى جديدة (÷ 100)
     double convertedOldToNew = oldLiraRaw / 100.0;
     double totalNewLira = newLiraRaw + convertedOldToNew;
     double totalUsd = (totalNewLira / _exchangeRate) + usdRaw;
 
-    // إرجاع النصوص المنسقة برقمين بعد الفاصلة
     return {
       'ل.س قديمة': oldLiraRaw.toStringAsFixed(2),
       'ل.س جديدة': totalNewLira.toStringAsFixed(2),
       'دولار': totalUsd.toStringAsFixed(2),
     };
-  }
-
-  double getTotalSavings() {
-    double total = 0;
-    for (var cat in _categories) { total += calculateCategorySavings(cat); }
-    return total;
   }
 }

@@ -3,7 +3,6 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:provider/provider.dart';
 import 'providers/category_provider.dart';
 import 'providers/settings_provider.dart';
-import 'providers/product_provider.dart'; // المحرك الجديد
 import 'screens/dashboard_screen.dart';
 
 void main() {
@@ -12,7 +11,6 @@ void main() {
       providers: [
         ChangeNotifierProvider(create: (_) => CategoryProvider()..loadData()),
         ChangeNotifierProvider(create: (_) => SettingsProvider()..loadSettings()),
-        ChangeNotifierProvider(create: (_) => ProductProvider()..loadProducts()), // المنتجات
       ],
       child: const SmartPiggyBankApp(),
     ),

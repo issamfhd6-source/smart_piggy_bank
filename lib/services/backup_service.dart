@@ -21,26 +21,48 @@ class BackupService {
       List<List<dynamic>> txRows = [['id', 'category_id', 'type', 'amount', 'paid_amount', 'quantity', 'currency', 'date', 'note', 'priority', 'person_name', 'payment_status']];
       for (var t in txs) txRows.add([t.id, t.categoryId, t.type, t.amount, t.paidAmount, t.quantity, t.currency, t.date.toIso8601String(), t.note, t.priority, t.personName, t.paymentStatus]);
 
-      final dir = await getTemporaryDirectory();
+      // الحفظ في مجلد التحميلات أو مجلد التطبيق
+      Directory dir;
+      if (Platform.isAndroid) {
+        dir = Directory('/storage/emulated/0/Download/ChadAVS_Backup');
+        if (!await dir.exists()) await dir.create(recursive: true);
+      } else {
+        dir = await getApplicationDocumentsDirectory();
+      }
+
       final catFile = File('${dir.path}/categories_backup.csv');
       final txFile = File('${dir.path}/transactions_backup.csv');
 
       await catFile.writeAsString(const ListToCsvConverter().convert(catRows));
       await txFile.writeAsString(const ListToCsvConverter().convert(txRows));
 
-      // فتح نافذة المشاركة (بتقدر تحفظهم بملفات التلفون أو تبعتهن عالواتساب)
-      await Share.shareXFiles([XFile(catFile.path), XFile(txFile.path)], subject: 'نسخة احتياطية - حصالتي الذكية');
-      
+      if (context.mounted) {
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('تم التصدير بنجاح'),
+            content: Text('تم حفظ الملفات في المسار:\n\n${dir.path}\n\nيمكنك أيضاً مشاركتها الآن.'),
+            actions: [
+              TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('حسناً')),
+              TextButton(
+                onPressed: () {
+                  Share.shareXFiles([XFile(catFile.path), XFile(txFile.path)], subject: 'نسخة احتياطية');
+                  Navigator.pop(ctx);
+                },
+                child: const Text('مشاركة الملفات'),
+              ),
+            ],
+          ),
+        );
+      }
     } catch (e) {
-      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('خطأ في التصدير: $e')));
+      if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('خطأ: $e')));
     }
   }
 
   Future<void> importData(BuildContext context) async {
     try {
-      // اختيار ملفات CSV
       FilePickerResult? result = await FilePicker.platform.pickFiles(allowMultiple: true, type: FileType.any);
-      
       if (result != null && result.files.isNotEmpty) {
         final db = DatabaseHelper();
         await db.clearAllData();
@@ -54,18 +76,18 @@ class BackupService {
             for (var i = 1; i < rows.length; i++) {
               var row = rows[i];
               await db.insertCategoryWithId(CategoryModel(
-                id: row[0] as int, name: row[1].toString(), currency: row[2].toString(),
+                id: int.tryParse(row[0].toString()), name: row[1].toString(), currency: row[2].toString(),
                 profitType: row[3].toString(), unitName: row[4].toString(),
-                profitValue: (row[5] as num).toDouble(), amountBase: (row[6] as num).toDouble(),
+                profitValue: double.tryParse(row[5].toString()) ?? 0, amountBase: double.tryParse(row[6].toString()) ?? 1000,
               ));
             }
           } else if (file.name.contains('transactions')) {
             for (var i = 1; i < rows.length; i++) {
               var row = rows[i];
               await db.insertTransactionWithId(TransactionModel(
-                id: row[0] as int, categoryId: row[1] as int, type: row[2].toString(),
-                amount: (row[3] as num).toDouble(), paidAmount: (row[4] as num).toDouble(),
-                quantity: (row[5] as num).toDouble(), currency: row[6].toString(), 
+                id: int.tryParse(row[0].toString()), categoryId: int.tryParse(row[1].toString()) ?? 0, type: row[2].toString(),
+                amount: double.tryParse(row[3].toString()) ?? 0, paidAmount: double.tryParse(row[4].toString()) ?? 0,
+                quantity: double.tryParse(row[5].toString()) ?? 0, currency: row[6].toString(), 
                 date: DateTime.parse(row[7].toString()), note: row[8].toString(), 
                 priority: row[9].toString(), personName: row[10].toString(), paymentStatus: row[11].toString(),
               ));

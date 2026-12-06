@@ -3,7 +3,7 @@ class TransactionModel {
   final int categoryId;
   final String type; 
   final double amount;
-  final double quantity; // ضفناها هون
+  final double quantity;
   final String currency;
   final DateTime date;
   final String note;
@@ -14,7 +14,7 @@ class TransactionModel {
     required this.categoryId,
     required this.type,
     required this.amount,
-    this.quantity = 0.0, // وهون
+    this.quantity = 0.0,
     required this.currency,
     required this.date,
     this.note = '',

@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
-import '../data/database_helper.dart';
+import '../data/database_helper.dart'; // <--- هاد كان ناقص
 
 class SettingsProvider with ChangeNotifier {
-  double _exchangeRate = 152.0; 
-
+  double _exchangeRate = 152.0;
   double get exchangeRate => _exchangeRate;
 
   Future<void> loadSettings() async {

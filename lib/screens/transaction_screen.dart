@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 import '../providers/category_provider.dart';
 import '../models/category_model.dart';
 import '../models/transaction_model.dart';
-import 'calculator_screen.dart';
 
 class TransactionScreen extends StatefulWidget {
   final TransactionModel? transactionToEdit;
@@ -44,12 +43,11 @@ class _TransactionScreenState extends State<TransactionScreen> {
     double requestedAmount = double.tryParse(_amountController.text) ?? 0;
     if (requestedAmount <= 0) return; 
 
-    // 🛑 فحص الحصالة العامة قبل السحب (مبلغ الحصالة - التوفير)
+    // 🛑 فحص السيولة العامة قبل السحب
     if (_type == 'withdraw') {
       final piggy = provider.getGeneralPiggyBank();
       double availableCash = double.tryParse(piggy['ل.س جديدة']!) ?? 0;
       
-      // ملاحظة: هاد فحص مبسط، لو بدنا نكون دقيقين لازم نحول العملات
       if (requestedAmount > availableCash) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('عفواً، لا يوجد سيولة كافية في الحصالة لهذه العملية!'), backgroundColor: Colors.red),
@@ -109,7 +107,7 @@ class _TransactionScreenState extends State<TransactionScreen> {
             const SizedBox(height: 15),
             DropdownButtonFormField<int>(
               value: _selectedCatId,
-              decoration: const InputDecoration(labelText: 'الصنف / الجهة', border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: 'الجهة / الصنف', border: OutlineInputBorder()),
               items: [
                 const DropdownMenuItem(value: -2, child: Text('الحصالة العامة (بدون صنف)')),
                 ...categories.map((c) => DropdownMenuItem(value: c.id, child: Text(c.name))),

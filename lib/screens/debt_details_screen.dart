@@ -7,15 +7,15 @@ import '../models/debt_model.dart';
 import '../models/debt_payment_model.dart';
 import '../data/database_helper.dart';
 
-class debtdetailsscreen extends StatefulWidget {
+class DebtDetailsScreen extends StatefulWidget {
   final DebtModel debt;
-  const debtdetailsscreen ({super.key, required this.debt});
+  const DebtDetailsScreen({super.key, required this.debt});
 
   @override
-  State<debtdetailsscreen> createState() => _DebtDetailsScreenState();
+  State<DebtDetailsScreen> createState() => _DebtDetailsScreenState();
 }
 
-class _debtdetailsscreenState extends State<DebtDetailsScreen> {
+class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
   List<DebtPaymentModel> _payments = [];
   double _totalPaid = 0;
 
@@ -61,12 +61,15 @@ class _debtdetailsscreenState extends State<DebtDetailsScreen> {
               double amount = double.tryParse(controller.text) ?? 0;
               if (amount <= 0) return;
               
+              // 🛑 منع الدفع الزائد (منع السالب)
               if (amount > remaining) {
                 ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('المبلغ أكبر من المتبقي!'), backgroundColor: Colors.red));
                 return;
               }
 
               final payment = DebtPaymentModel(debtId: widget.debt.id!, amount: amount, date: DateTime.now());
+              
+              // حفظ الدفعة وتحديث المحرك عشان الحصالة تتحدث فوراً
               await Provider.of<CategoryProvider>(context, listen: false).addDebtPayment(payment);
               
               if (ctx.mounted) Navigator.pop(ctx);
@@ -87,6 +90,7 @@ class _debtdetailsscreenState extends State<DebtDetailsScreen> {
       appBar: AppBar(title: Text(widget.debt.personName)),
       body: Column(
         children: [
+          // كرت الملخص
           Container(
             margin: const EdgeInsets.all(16),
             padding: const EdgeInsets.all(20),
@@ -105,6 +109,8 @@ class _debtdetailsscreenState extends State<DebtDetailsScreen> {
               ],
             ),
           ),
+          
+          // زر إضافة دفعة (بيظهر بس إذا في مبلغ متبقي)
           if (remaining > 0)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -115,8 +121,11 @@ class _debtdetailsscreenState extends State<DebtDetailsScreen> {
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.green, minimumSize: const Size(double.infinity, 50)),
               ),
             ),
+            
           const SizedBox(height: 20),
           const Text('سجل الدفعات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.cyanAccent)),
+          
+          // قائمة الدفعات
           Expanded(
             child: _payments.isEmpty
                 ? const Center(child: Text('لا توجد دفعات مسجلة'))

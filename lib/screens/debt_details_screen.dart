@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import '../data/database_helper.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/intl.dart';
 import '../providers/category_provider.dart';
 import '../models/debt_model.dart';
 import '../models/debt_payment_model.dart';
-import '../data/database_helper.dart'; // <--- هاد السطر كان ناقص
 
 class DebtDetailsScreen extends StatefulWidget {
   final DebtModel debt;

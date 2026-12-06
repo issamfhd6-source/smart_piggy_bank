@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart'; // مهم عشان الخروج
+import 'package:flutter/services.dart'; 
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/category_provider.dart';
@@ -13,7 +13,6 @@ import 'debts_screen.dart';
 class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
 
-  // نافذة تأكيد الخروج
   Future<bool> _showExitDialog(BuildContext context) async {
     return await showDialog(
       context: context,
@@ -23,11 +22,11 @@ class DashboardScreen extends StatelessWidget {
         content: const Text('هل أنت متأكد من رغبتك في الخروج من التطبيق؟'),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(context).pop(false), // إلغاء
+            onPressed: () => Navigator.of(context).pop(false),
             child: const Text('إلغاء', style: TextStyle(color: Colors.white)),
           ),
           TextButton(
-            onPressed: () => Navigator.of(context).pop(true), // خروج
+            onPressed: () => Navigator.of(context).pop(true),
             child: const Text('خروج', style: TextStyle(color: Colors.red)),
           ),
         ],
@@ -38,12 +37,12 @@ class DashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false, // نمنع الخروج المباشر
-      onPopInvokedWithResult: (didPop, result) async {
+      canPop: false, 
+      onPopInvoked: (didPop) async { // <--- هنا التعديل
         if (didPop) return;
         final shouldExit = await _showExitDialog(context);
         if (shouldExit) {
-          SystemNavigator.pop(); // كود إغلاق التطبيق نهائياً
+          SystemNavigator.pop(); 
         }
       },
       child: Scaffold(
@@ -97,7 +96,6 @@ class DashboardScreen extends StatelessWidget {
               return SafeArea(
                 child: Column(
                   children: [
-                    // الحصالة المودرن
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                       padding: const EdgeInsets.all(24),
@@ -128,7 +126,6 @@ class DashboardScreen extends StatelessWidget {
                       ),
                     ),
                     
-                    // كرت التوفير المودرن
                     Container(
                       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                       padding: const EdgeInsets.all(20),
@@ -163,7 +160,6 @@ class DashboardScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 10),
 
-                    // قائمة الأصناف
                     Expanded(
                       child: provider.categories.isEmpty
                           ? const Center(child: Text('لا توجد أصناف، أضف صنفاً جديداً للبدء'))

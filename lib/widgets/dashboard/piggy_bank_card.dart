@@ -11,11 +11,7 @@ class PiggyBankCard extends StatelessWidget {
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF00ADB5), Color(0xFF005F73)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: const LinearGradient(colors: [Color(0xFF00ADB5), Color(0xFF005F73)], begin: Alignment.topLeft, end: Alignment.bottomRight),
         borderRadius: BorderRadius.circular(30),
         boxShadow: [BoxShadow(color: Colors.cyan.withOpacity(0.4), blurRadius: 20, offset: const Offset(0, 10))],
       ),
@@ -24,17 +20,16 @@ class PiggyBankCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Icon(Icons.savings, color: Colors.white, size: 45),
-              Text('الحصالة العامة', style: GoogleFonts.tajawal(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
+              const Icon(Icons.savings, color: Colors.white, size: 40),
+              Text('الحصالة العامة', style: GoogleFonts.tajawal(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
             ],
           ),
           const SizedBox(height: 20),
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildMoneyCol('جديدة', piggy['ل.س جديدة']!),
-              _buildMoneyCol('قديمة', piggy['ل.س قديمة']!),
-              _buildMoneyCol('دولار', piggy['دولار']!),
+              Expanded(child: _buildMoneyCol('جديدة', piggy['ل.س جديدة']!)),
+              Expanded(child: _buildMoneyCol('قديمة', piggy['ل.س قديمة']!)),
+              Expanded(child: _buildMoneyCol('دولار', piggy['دولار']!)),
             ],
           ),
         ],
@@ -46,7 +41,11 @@ class PiggyBankCard extends StatelessWidget {
     return Column(
       children: [
         Text(label, style: GoogleFonts.tajawal(fontSize: 14, color: Colors.white70)),
-        Text(amount, style: GoogleFonts.tajawal(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+        const SizedBox(height: 5),
+        FittedBox( // هاد السطر بيمنع الأرقام تدخل ببعضها
+          fit: BoxFit.scaleDown,
+          child: Text(amount, style: GoogleFonts.tajawal(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+        ),
       ],
     );
   }

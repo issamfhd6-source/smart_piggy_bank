@@ -1,8 +1,9 @@
 class TransactionModel {
   final int? id;
-  final int categoryId; // -1 تعني صندوق التوفير
-  final String type; // 'deposit' أو 'withdraw'
+  final int categoryId;
+  final String type; 
   final double amount;
+  final double quantity; // ضفناها هون
   final String currency;
   final DateTime date;
   final String note;
@@ -13,6 +14,7 @@ class TransactionModel {
     required this.categoryId,
     required this.type,
     required this.amount,
+    this.quantity = 0.0, // وهون
     required this.currency,
     required this.date,
     this.note = '',
@@ -25,6 +27,7 @@ class TransactionModel {
       'category_id': categoryId,
       'type': type,
       'amount': amount,
+      'quantity': quantity,
       'currency': currency,
       'date': date.toIso8601String(),
       'note': note,
@@ -38,6 +41,7 @@ class TransactionModel {
       categoryId: map['category_id'],
       type: map['type'],
       amount: map['amount'],
+      quantity: map['quantity'] ?? 0.0,
       currency: map['currency'],
       date: DateTime.parse(map['date']),
       note: map['note'] ?? '',

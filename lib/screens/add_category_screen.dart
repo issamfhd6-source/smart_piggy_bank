@@ -14,8 +14,9 @@ class AddCategoryScreen extends StatefulWidget {
 class _AddCategoryScreenState extends State<AddCategoryScreen> {
   final _nameController = TextEditingController();
   final _valueController = TextEditingController();
+  final _baseController = TextEditingController(text: '10'); // القيمة الأساسية الافتراضية
   String _currency = 'ل.س جديدة';
-  String _profitType = 'unit';
+  String _profitType = 'amount'; 
   String _unitName = 'كيلو';
 
   @override
@@ -24,6 +25,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
     if (widget.categoryToEdit != null) {
       _nameController.text = widget.categoryToEdit!.name;
       _valueController.text = widget.categoryToEdit!.profitValue.toString();
+      _baseController.text = widget.categoryToEdit!.amountBase.toString();
       _currency = widget.categoryToEdit!.currency;
       _profitType = widget.categoryToEdit!.profitType;
       _unitName = widget.categoryToEdit!.unitName;
@@ -40,6 +42,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
       profitType: _profitType,
       unitName: _unitName,
       profitValue: double.tryParse(_valueController.text) ?? 0,
+      amountBase: double.tryParse(_baseController.text) ?? 10, // حفظ القيمة الأساسية
     );
 
     if (widget.categoryToEdit == null) {
@@ -53,50 +56,78 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.categoryToEdit == null ? 'إضافة صنف جديد' : 'تعديل الصنف')),
+      appBar: AppBar(title: Text(widget.categoryToEdit == null ? 'إضافة صنف' : 'تعديل الصنف')),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
         child: ListView(
           children: [
-            TextField(
-              controller: _nameController,
-              decoration: const InputDecoration(labelText: 'اسم الصنف'),
-            ),
-            const SizedBox(height: 10),
+            TextField(controller: _nameController, decoration: const InputDecoration(labelText: 'اسم الصنف', border: OutlineInputBorder())),
+            const SizedBox(height: 15),
             DropdownButtonFormField<String>(
               value: _currency,
+              decoration: const InputDecoration(labelText: 'العملة', border: OutlineInputBorder()),
               items: ['ل.س جديدة', 'ل.س قديمة', 'دولار'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
               onChanged: (v) => setState(() => _currency = v!),
-              decoration: const InputDecoration(labelText: 'العملة'),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 15),
             DropdownButtonFormField<String>(
               value: _profitType,
+              decoration: const InputDecoration(labelText: 'آلية حساب الربح', border: OutlineInputBorder()),
               items: const [
-                DropdownMenuItem(value: 'unit', child: Text('لكل وحدة (كيلو/صحن)')),
-                DropdownMenuItem(value: 'amount', child: Text('لكل مبلغ (مثلاً 1000)')),
+                DropdownMenuItem(value: 'amount', child: Text('مبلغ ثابت من قيمة أساسية (مثلاً كل 10 بربح 3.5)')),
+                DropdownMenuItem(value: 'unit', child: Text('ربح لكل وحدة (كيلو/صحن)')),
+                DropdownMenuItem(value: 'percentage', child: Text('نسبة مئوية من الإيداع')),
               ],
               onChanged: (v) => setState(() => _profitType = v!),
-              decoration: const InputDecoration(labelText: 'طريقة حساب الربح'),
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 15),
+            
             if (_profitType == 'unit')
-              TextField(
-                decoration: const InputDecoration(labelText: 'اسم الوحدة (كيلو، صحن)'),
-                onChanged: (v) => _unitName = v,
-                controller: TextEditingController(text: _unitName),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 15.0),
+                child: TextField(
+                  decoration: const InputDecoration(labelText: 'اسم الوحدة (كيلو، صحن)', border: OutlineInputBorder()),
+                  onChanged: (v) => _unitName = v,
+                  controller: TextEditingController(text: _unitName),
+                ),
               ),
-            const SizedBox(height: 10),
-            TextField(
-              controller: _valueController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(labelText: _profitType == 'unit' ? 'ربح الوحدة' : 'الربح لكل 1000'),
-            ),
-            const SizedBox(height: 20),
+
+            if (_profitType == 'amount') ...[
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: _baseController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'القيمة الأساسية (مثلاً 10)', border: OutlineInputBorder()),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: TextField(
+                      controller: _valueController,
+                      keyboardType: TextInputType.number,
+                      decoration: const InputDecoration(labelText: 'الربح (مثلاً 3.5)', border: OutlineInputBorder()),
+                    ),
+                  ),
+                ],
+              ),
+            ] else ...[
+              TextField(
+                controller: _valueController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: _profitType == 'unit' ? 'ربح الوحدة' : 'نسبة الربح %',
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+
+            const SizedBox(height: 25),
             ElevatedButton(
               onPressed: _save,
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00ADB5)),
-              child: Text(widget.categoryToEdit == null ? 'حفظ الصنف' : 'حفظ التعديلات'),
+              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00ADB5), padding: const EdgeInsets.all(15)),
+              child: const Text('حفظ', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
             ),
           ],
         ),

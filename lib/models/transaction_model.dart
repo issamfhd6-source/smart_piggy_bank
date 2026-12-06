@@ -1,7 +1,7 @@
 class TransactionModel {
   final int? id;
-  final int categoryId;
-  final String type; 
+  final int categoryId; // -1 تعني صندوق التوفير، -2 تعني الحصالة العامة
+  final String type; // 'deposit' أو 'withdraw'
   final double amount;
   final double quantity;
   final String currency;

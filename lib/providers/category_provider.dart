@@ -3,7 +3,7 @@ import '../models/category_model.dart';
 import '../models/transaction_model.dart';
 import '../models/debt_model.dart';
 import '../models/debt_payment_model.dart';
-import '../data/database_helper.dart';
+import '../data/database_helper.dart'; // <--- هاد كان ناقص
 
 class CategoryProvider with ChangeNotifier {
   List<CategoryModel> _categories = [];

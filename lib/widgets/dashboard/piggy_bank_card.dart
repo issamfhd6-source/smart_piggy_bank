@@ -9,7 +9,7 @@ class PiggyBankCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         gradient: const LinearGradient(colors: [Color(0xFF00ADB5), Color(0xFF005F73)], begin: Alignment.topLeft, end: Alignment.bottomRight),
         borderRadius: BorderRadius.circular(30),
@@ -21,10 +21,10 @@ class PiggyBankCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               const Icon(Icons.savings, color: Colors.white, size: 40),
-              Text('الحصالة العامة', style: GoogleFonts.tajawal(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
+              Text('الحصالة', style: GoogleFonts.tajawal(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white)),
             ],
           ),
-          const SizedBox(height: 20),
+          const SizedBox(height: 15),
           Row(
             children: [
               Expanded(child: _buildMoneyCol('جديدة', piggy['ل.س جديدة']!)),
@@ -40,11 +40,11 @@ class PiggyBankCard extends StatelessWidget {
   Widget _buildMoneyCol(String label, String amount) {
     return Column(
       children: [
-        Text(label, style: GoogleFonts.tajawal(fontSize: 14, color: Colors.white70)),
+        Text(label, style: GoogleFonts.tajawal(fontSize: 12, color: Colors.white70)),
         const SizedBox(height: 5),
-        FittedBox( // هاد السطر بيمنع الأرقام تدخل ببعضها
+        FittedBox(
           fit: BoxFit.scaleDown,
-          child: Text(amount, style: GoogleFonts.tajawal(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
+          child: Text(amount, style: GoogleFonts.tajawal(fontSize: 18, fontWeight: FontWeight.bold, color: Colors.white)),
         ),
       ],
     );

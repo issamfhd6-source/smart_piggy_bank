@@ -2,7 +2,7 @@ class CategoryModel {
   final int? id;
   final String name;
   final String currency;
-  final String profitType; // 'unit' أو 'amount'
+  final String profitType; // 'unit' (لكل وحدة) أو 'percentage' (نسبة مئوية)
   final String unitName; 
   final double profitValue; 
   final double amountBase; 

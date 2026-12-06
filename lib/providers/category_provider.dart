@@ -3,7 +3,7 @@ import '../models/category_model.dart';
 import '../models/transaction_model.dart';
 import '../models/debt_model.dart';
 import '../models/debt_payment_model.dart';
-import '../data/database_helper.dart'; // <--- هاد كان ناقص
+import '../data/database_helper.dart'; // <--- تأكد إنو هالسطر موجود، هو المفتاح
 
 class CategoryProvider with ChangeNotifier {
   List<CategoryModel> _categories = [];
@@ -42,7 +42,6 @@ class CategoryProvider with ChangeNotifier {
   double getCategoryBalance(int categoryId) {
     if (categoryId == -1) return getAvailableSavings(); 
     if (categoryId == -2) {
-      // إذا كان "إيراد مباشر" (ما بيدخل توفير)، منجمع العمليات تبعتو
       double bal = 0;
       for (var t in _transactions.where((t) => t.categoryId == -2)) {
         bal += (t.type == 'deposit' ? t.amount : -t.amount);
@@ -85,28 +84,21 @@ class CategoryProvider with ChangeNotifier {
     return finalSavings < 0 ? 0 : finalSavings; 
   }
 
-  // 4️⃣ حساب الحصالة العامة (مربوطة بالديون وكل العملات)
+  // 4️⃣ حساب الحصالة العامة
   Map<String, String> getGeneralPiggyBank() {
     double newLira = 0, oldLira = 0, usd = 0;
     
-    // أ. جمع وطرح كل العمليات (إيداع وسحب)
     for (var tx in _transactions) {
-      if (tx.categoryId == -1) continue; // التوفير منفصل
+      if (tx.categoryId == -1) continue; 
       double amount = tx.type == 'deposit' ? tx.amount : -tx.amount;
       if (tx.currency == 'ل.س جديدة') newLira += amount;
       else if (tx.currency == 'ل.س قديمة') oldLira += amount;
       else if (tx.currency == 'دولار') usd += amount;
     }
 
-    // ب. حساب الديون (الوارد بيزيد الحصالة، الصادر بينقصها)
+    // ديون
     for (var debt in _debts) {
-      double paid = 0;
-      // (هنالك دالة لجلب الدفعات، بس للتبسيط هلق منحسبها من الداتا بيز لاحقاً)
-      // القيمة الصافية للدين = المبلغ الكلي - المدفوع
-      double netAmount = debt.totalAmount - paid; 
-      
-      // إذا كان "عليي" (استلمت فلوس)، بتزيد الحصالة
-      // إذا كان "لي" (عطيت فلوس)، بتقل الحصالة
+      double netAmount = debt.totalAmount; 
       double debtEffect = debt.type == 'عليي' ? netAmount : -netAmount;
       
       if (debt.currency == 'ل.س جديدة') newLira += debtEffect;
@@ -114,15 +106,12 @@ class CategoryProvider with ChangeNotifier {
       else if (debt.currency == 'دولار') usd += debtEffect;
     }
 
-    // ج. طرح التوفير من الحصالة
     newLira -= getAvailableSavings();
 
-    // د. منع القيم السالبة
     if (newLira < 0) newLira = 0;
     if (oldLira < 0) oldLira = 0;
     if (usd < 0) usd = 0;
 
-    // هـ. التحويل للدولار (الليرة القديمة = 100 جديدة)
     double convertedOldToNew = oldLira / 100.0;
     double totalNewLira = newLira + convertedOldToNew;
     double totalUsd = (totalNewLira / _exchangeRate) + usd;

@@ -5,7 +5,7 @@ import 'package:intl/intl.dart';
 import '../providers/category_provider.dart';
 import '../models/debt_model.dart';
 import '../models/debt_payment_model.dart';
-import '../data/database_helper.dart';
+import '../data/database_helper.dart'; // <--- هاد السطر كان ناقص
 
 class DebtDetailsScreen extends StatefulWidget {
   final DebtModel debt;

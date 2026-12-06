@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/intl.dart';
 import '../providers/category_provider.dart';
 import '../models/debt_model.dart';
-import 'add_debt_screen.dart';
-import 'debt_details_screen.dart';
-
+import '../models/debt_payment_model.dart';
+import '../data/database_helper.dart'; // <--- هاد كان ناقص
 class DebtsScreen extends StatelessWidget {
   const DebtsScreen({super.key});
 

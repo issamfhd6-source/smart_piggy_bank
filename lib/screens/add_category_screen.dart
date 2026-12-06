@@ -14,7 +14,8 @@ class AddCategoryScreen extends StatefulWidget {
 class _AddCategoryScreenState extends State<AddCategoryScreen> {
   final _nameController = TextEditingController();
   final _valueController = TextEditingController();
-  final _baseController = TextEditingController(text: '10'); // القيمة الأساسية الافتراضية
+  final _baseController = TextEditingController(text: '10');
+  final _savingsController = TextEditingController(text: '20'); // نسبة التوفير الافتراضية
   String _currency = 'ل.س جديدة';
   String _profitType = 'amount'; 
   String _unitName = 'كيلو';
@@ -26,6 +27,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
       _nameController.text = widget.categoryToEdit!.name;
       _valueController.text = widget.categoryToEdit!.profitValue.toString();
       _baseController.text = widget.categoryToEdit!.amountBase.toString();
+      _savingsController.text = widget.categoryToEdit!.savingsPercentage.toString();
       _currency = widget.categoryToEdit!.currency;
       _profitType = widget.categoryToEdit!.profitType;
       _unitName = widget.categoryToEdit!.unitName;
@@ -42,7 +44,8 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
       profitType: _profitType,
       unitName: _unitName,
       profitValue: double.tryParse(_valueController.text) ?? 0,
-      amountBase: double.tryParse(_baseController.text) ?? 10, // حفظ القيمة الأساسية
+      amountBase: double.tryParse(_baseController.text) ?? 10,
+      savingsPercentage: double.tryParse(_savingsController.text) ?? 20,
     );
 
     if (widget.categoryToEdit == null) {
@@ -74,7 +77,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
               value: _profitType,
               decoration: const InputDecoration(labelText: 'آلية حساب الربح', border: OutlineInputBorder()),
               items: const [
-                DropdownMenuItem(value: 'amount', child: Text('مبلغ ثابت من قيمة أساسية (مثلاً كل 10 بربح 3.5)')),
+                DropdownMenuItem(value: 'amount', child: Text('مبلغ ثابت من قيمة أساسية (كل 10 بربح 3.5)')),
                 DropdownMenuItem(value: 'unit', child: Text('ربح لكل وحدة (كيلو/صحن)')),
                 DropdownMenuItem(value: 'percentage', child: Text('نسبة مئوية من الإيداع')),
               ],
@@ -99,7 +102,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                     child: TextField(
                       controller: _baseController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'القيمة الأساسية (مثلاً 10)', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(labelText: 'القيمة الأساسية', border: OutlineInputBorder()),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -107,7 +110,7 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
                     child: TextField(
                       controller: _valueController,
                       keyboardType: TextInputType.number,
-                      decoration: const InputDecoration(labelText: 'الربح (مثلاً 3.5)', border: OutlineInputBorder()),
+                      decoration: const InputDecoration(labelText: 'الربح', border: OutlineInputBorder()),
                     ),
                   ),
                 ],
@@ -123,6 +126,17 @@ class _AddCategoryScreenState extends State<AddCategoryScreen> {
               ),
             ],
 
+            const SizedBox(height: 15),
+            // حقل نسبة التوفير
+            TextField(
+              controller: _savingsController,
+              keyboardType: TextInputType.number,
+              decoration: const InputDecoration(
+                labelText: 'نسبة التوفير للصنف (%)', 
+                border: OutlineInputBorder(),
+                helperText: 'مثلاً 20% من الربح يذهب لصندوق التوفير',
+              ),
+            ),
             const SizedBox(height: 25),
             ElevatedButton(
               onPressed: _save,

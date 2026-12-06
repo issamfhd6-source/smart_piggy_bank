@@ -28,7 +28,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         title: const Text('مسح البيانات'),
-        content: const Text('هل أنت متأكد أنك تريد مسح جميع الأصناف والعمليات والمنتجات؟ لا يمكن التراجع!'),
+        content: const Text('هل أنت متأكد أنك تريد مسح جميع البيانات؟ لا يمكن التراجع!'),
         actions: [
           TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('إلغاء')),
           TextButton(
@@ -38,7 +38,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               await DatabaseHelper().clearAllData(); 
               if (context.mounted) {
                 await Provider.of<CategoryProvider>(context, listen: false).loadData(); 
-                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم مسح جميع البيانات بنجاح')));
+                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم مسح جميع البيانات')));
               }
               setState(() => _isLoading = false);
             },
@@ -65,17 +65,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
               TextField(
                 controller: _rateController,
                 keyboardType: TextInputType.number,
-                decoration: const InputDecoration(
-                  labelText: 'سعر صرف الدولار مقابل الليرة الجديدة',
-                  border: OutlineInputBorder(),
-                ),
+                decoration: const InputDecoration(labelText: 'سعر صرف الدولار مقابل الليرة الجديدة', border: OutlineInputBorder()),
               ),
               const SizedBox(height: 10),
               ElevatedButton(
                 onPressed: () {
                   final newRate = double.tryParse(_rateController.text) ?? 152.0;
                   settings.updateExchangeRate(newRate);
-                  catProv.updateExchangeRate(newRate); // تحديث الحصالة فوراً
+                  catProv.updateExchangeRate(newRate);
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم حفظ سعر الصرف')));
                 },
                 style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF00ADB5), padding: const EdgeInsets.all(15)),
@@ -83,7 +80,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const Divider(height: 40, color: Colors.grey),
               
-              // زر التصدير
               ElevatedButton.icon(
                 onPressed: () async {
                   setState(() => _isLoading = true);
@@ -91,12 +87,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   setState(() => _isLoading = false);
                 },
                 icon: const Icon(Icons.download),
-                label: const Text('تصدير نسخة احتياطية (CSV)'),
+                label: const Text('تصدير نسخة احتياطية (JSON)'),
                 style: ElevatedButton.styleFrom(backgroundColor: Colors.green, padding: const EdgeInsets.all(15)),
               ),
               const SizedBox(height: 10),
               
-              // زر الاستيراد
               ElevatedButton.icon(
                 onPressed: () async {
                   setState(() => _isLoading = true);
@@ -110,8 +105,6 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               
               const SizedBox(height: 30),
-              
-              // زر المسح
               ElevatedButton.icon(
                 onPressed: () => _confirmDelete(context),
                 icon: const Icon(Icons.delete_forever),

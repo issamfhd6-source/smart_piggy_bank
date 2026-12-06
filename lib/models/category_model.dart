@@ -2,11 +2,10 @@ class CategoryModel {
   final int? id;
   final String name;
   final String currency;
-  final String profitType; 
+  final String profitType; // 'unit' أو 'amount'
   final String unitName; 
   final double profitValue; 
   final double amountBase; 
-  final double totalProfit;
 
   CategoryModel({
     this.id,
@@ -16,7 +15,6 @@ class CategoryModel {
     this.unitName = '',
     required this.profitValue,
     this.amountBase = 1000,
-    this.totalProfit = 0.0,
   });
 
   Map<String, dynamic> toMap() {
@@ -28,7 +26,6 @@ class CategoryModel {
       'unit_name': unitName,
       'profit_value': profitValue,
       'amount_base': amountBase,
-      'total_profit': totalProfit,
     };
   }
 
@@ -41,7 +38,6 @@ class CategoryModel {
       unitName: map['unit_name'] ?? '',
       profitValue: map['profit_value'],
       amountBase: map['amount_base'] ?? 1000,
-      totalProfit: map['total_profit'] ?? 0.0,
     );
   }
 }

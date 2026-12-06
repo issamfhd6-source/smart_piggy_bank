@@ -1,20 +1,18 @@
 class DebtModel {
   final int? id;
   final String personName;
-  final double amount;
-  final double paidAmount;
-  final String type; // 'لي' (عندي سلفة) أو 'عليي' (أنا مدين)
-  final int categoryId; // -2 يعني إيراد مباشر (بدون توفير)
+  final double totalAmount; // المبلغ الكلي للدين
+  final String type; // 'لي' (بدو يعطيني) أو 'عليي' (أنا مدين)
+  final String currency;
   final DateTime date;
   final String notes;
 
   DebtModel({
     this.id,
     required this.personName,
-    required this.amount,
-    this.paidAmount = 0,
+    required this.totalAmount,
     required this.type,
-    this.categoryId = -2,
+    required this.currency,
     required this.date,
     this.notes = '',
   });
@@ -23,10 +21,9 @@ class DebtModel {
     return {
       'id': id,
       'person_name': personName,
-      'amount': amount,
-      'paid_amount': paidAmount,
+      'total_amount': totalAmount,
       'type': type,
-      'category_id': categoryId,
+      'currency': currency,
       'date': date.toIso8601String(),
       'notes': notes,
     };
@@ -36,10 +33,9 @@ class DebtModel {
     return DebtModel(
       id: map['id'],
       personName: map['person_name'],
-      amount: map['amount'],
-      paidAmount: map['paid_amount'] ?? 0,
+      totalAmount: map['total_amount'],
       type: map['type'],
-      categoryId: map['category_id'] ?? -2,
+      currency: map['currency'],
       date: DateTime.parse(map['date']),
       notes: map['notes'] ?? '',
     );

@@ -37,26 +37,43 @@ class CategoryProvider with ChangeNotifier {
   Future<void> deleteDebt(int id) async { await DatabaseHelper().deleteDebt(id); await loadData(); }
   Future<void> addDebtPayment(DebtPaymentModel p) async { await DatabaseHelper().insertDebtPayment(p); await loadData(); }
 
-  // حساب التوفير للصنف
+  // ✅ 1. حساب رصيد الصنف (كانت ناقصة بالرسالة السابقة)
+  double getCategoryBalance(int categoryId) {
+    if (categoryId == -1) return getAvailableSavings(); 
+    if (categoryId == -2) {
+      double bal = 0;
+      for (var t in _transactions.where((t) => t.categoryId == -2)) { bal += (t.type == 'deposit' ? t.amount : -t.amount); }
+      return bal < 0 ? 0 : bal;
+    }
+
+    double deposits = 0;
+    double withdraws = 0;
+    for (var t in _transactions.where((t) => t.categoryId == categoryId)) {
+      if (t.type == 'deposit') deposits += t.amount;
+      if (t.type == 'withdraw') withdraws += t.amount;
+    }
+    double bal = deposits - withdraws;
+    return bal < 0 ? 0 : bal;
+  }
+
+  // ✅ 2. حساب التوفير للصنف (بناءً على آلية الربح)
   double calculateCategorySavings(CategoryModel category) {
     if (category.id == -1) return 0; 
     double totalSavings = 0.0;
     
     for (var t in _transactions.where((t) => t.categoryId == category.id && t.type == 'deposit')) {
       if (category.profitType == 'unit') {
-        // ربح لكل وحدة
         totalSavings += (t.quantity * category.profitValue) * 0.20;
       } else if (category.profitType == 'amount') {
-        // مبلغ ثابت من قيمة أساسية (مثلاً كل 10 بربح 3.5)
         totalSavings += ((t.amount / category.amountBase) * category.profitValue) * 0.20;
       } else if (category.profitType == 'percentage') {
-        // نسبة مئوية
         totalSavings += t.amount * (category.profitValue / 100);
       }
     }
     return totalSavings;
   }
 
+  // ✅ 3. إجمالي التوفير المتاح
   double getAvailableSavings() {
     double totalSavingsAccumulated = 0;
     for (var cat in _categories) { totalSavingsAccumulated += calculateCategorySavings(cat); }
@@ -66,13 +83,13 @@ class CategoryProvider with ChangeNotifier {
     return finalSavings < 0 ? 0 : finalSavings; 
   }
 
-  // المعادلة الذهبية (الحصالة هي إجمالي السيولة)
+  // ✅ 4. المعادلة الذهبية للحصالة العامة
   Map<String, String> getGeneralPiggyBank() {
     double netNewLira = 0; 
     
-    // 1. الأصناف والعمليات
+    // الأصناف والعمليات
     for (var tx in _transactions) {
-      if (tx.categoryId == -1) continue; // التوفير معزول
+      if (tx.categoryId == -1) continue; 
       double amount = tx.type == 'deposit' ? tx.amount : -tx.amount;
       
       if (tx.currency == 'ل.س جديدة') netNewLira += amount;
@@ -80,7 +97,7 @@ class CategoryProvider with ChangeNotifier {
       else if (tx.currency == 'دولار') netNewLira += (amount * _exchangeRate); 
     }
 
-    // 2. الديون
+    // الديون
     for (var debt in _debts) {
       double netAmount = debt.totalAmount; 
       double debtEffect = debt.type == 'عليي' ? netAmount : -netAmount;

@@ -9,7 +9,7 @@ class CategoryProvider with ChangeNotifier {
   List<CategoryModel> _categories = [];
   List<TransactionModel> _transactions = [];
   List<DebtModel> _debts = [];
-  double _exchangeRate = 152.0;
+  double _exchangeRate = 152.0; 
   
   List<CategoryModel> get categories => _categories;
   List<TransactionModel> get transactions => _transactions;
@@ -27,6 +27,7 @@ class CategoryProvider with ChangeNotifier {
 
   void updateExchangeRate(double newRate) { _exchangeRate = newRate; notifyListeners(); }
 
+  // --- دوال الحفظ والحذف ---
   Future<void> addCategory(CategoryModel c) async { await DatabaseHelper().insertCategory(c); await loadData(); }
   Future<void> updateCategory(CategoryModel c) async { await DatabaseHelper().updateCategory(c); await loadData(); }
   Future<void> deleteCategory(int id) async { await DatabaseHelper().deleteCategory(id); await loadData(); }
@@ -37,7 +38,7 @@ class CategoryProvider with ChangeNotifier {
   Future<void> deleteDebt(int id) async { await DatabaseHelper().deleteDebt(id); await loadData(); }
   Future<void> addDebtPayment(DebtPaymentModel p) async { await DatabaseHelper().insertDebtPayment(p); await loadData(); }
 
-  // ✅ 1. حساب رصيد الصنف (كانت ناقصة بالرسالة السابقة)
+  // 1️⃣ حساب رصيد الصنف الحقيقي (إيداعات - سحوبات)
   double getCategoryBalance(int categoryId) {
     if (categoryId == -1) return getAvailableSavings(); 
     if (categoryId == -2) {
@@ -53,27 +54,30 @@ class CategoryProvider with ChangeNotifier {
       if (t.type == 'withdraw') withdraws += t.amount;
     }
     double bal = deposits - withdraws;
-    return bal < 0 ? 0 : bal;
+    return bal < 0 ? 0 : bal; 
   }
 
-  // ✅ 2. حساب التوفير للصنف (بناءً على آلية الربح)
+  // 2️⃣ حساب التوفير لصنف معين بناءً على معادلاتك
   double calculateCategorySavings(CategoryModel category) {
-    if (category.id == -1) return 0; 
+    if (category.id == -1 || category.id == -2) return 0; 
     double totalSavings = 0.0;
     
     for (var t in _transactions.where((t) => t.categoryId == category.id && t.type == 'deposit')) {
       if (category.profitType == 'unit') {
-        totalSavings += (t.quantity * category.profitValue) * 0.20;
+        // ربح لكل وحدة (كيلو / صحن)
+        totalSavings += (t.quantity * category.profitValue) * (category.savingsPercentage / 100);
       } else if (category.profitType == 'amount') {
-        totalSavings += ((t.amount / category.amountBase) * category.profitValue) * 0.20;
+        // مبلغ ثابت من قيمة أساسية (مثلاً كل 10 بربح 3.5)
+        totalSavings += ((t.amount / category.amountBase) * category.profitValue) * (category.savingsPercentage / 100);
       } else if (category.profitType == 'percentage') {
+        // نسبة مئوية مباشرة من المبلغ
         totalSavings += t.amount * (category.profitValue / 100);
       }
     }
     return totalSavings;
   }
 
-  // ✅ 3. إجمالي التوفير المتاح
+  // 3️⃣ حساب إجمالي التوفير المتاح (الربح - المسحوب)
   double getAvailableSavings() {
     double totalSavingsAccumulated = 0;
     for (var cat in _categories) { totalSavingsAccumulated += calculateCategorySavings(cat); }
@@ -83,36 +87,41 @@ class CategoryProvider with ChangeNotifier {
     return finalSavings < 0 ? 0 : finalSavings; 
   }
 
-  // ✅ 4. المعادلة الذهبية للحصالة العامة
+  // 4️⃣ حساب الحصالة العامة (إجمالي السيولة بكل العملات)
   Map<String, String> getGeneralPiggyBank() {
-    double netNewLira = 0; 
+    double totalNewLira = 0; 
     
-    // الأصناف والعمليات
+    // أ. العمليات (إيداع وسحب)
     for (var tx in _transactions) {
-      if (tx.categoryId == -1) continue; 
+      if (tx.categoryId == -1) continue; // التوفير معزول
       double amount = tx.type == 'deposit' ? tx.amount : -tx.amount;
       
-      if (tx.currency == 'ل.س جديدة') netNewLira += amount;
-      else if (tx.currency == 'ل.س قديمة') netNewLira += (amount / 100); 
-      else if (tx.currency == 'دولار') netNewLira += (amount * _exchangeRate); 
+      if (tx.currency == 'ل.س جديدة') totalNewLira += amount;
+      else if (tx.currency == 'ل.س قديمة') totalNewLira += (amount / 100.0); 
+      else if (tx.currency == 'دولار') totalNewLira += (amount * _exchangeRate); 
     }
 
-    // الديون
+    // ب. الديون
     for (var debt in _debts) {
       double netAmount = debt.totalAmount; 
-      double debtEffect = debt.type == 'عليي' ? netAmount : -netAmount;
+      double debtEffect = debt.type == 'عليي' ? netAmount : -netAmount; // عليي (استلمت فلوس = زادت الحصالة)
       
-      if (debt.currency == 'ل.س جديدة') netNewLira += debtEffect;
-      else if (debt.currency == 'ل.س قديمة') netNewLira += (debtEffect / 100);
-      else if (debt.currency == 'دولار') netNewLira += (debtEffect * _exchangeRate);
+      if (debt.currency == 'ل.س جديدة') totalNewLira += debtEffect;
+      else if (debt.currency == 'ل.س قديمة') totalNewLira += (debtEffect / 100.0);
+      else if (debt.currency == 'دولار') totalNewLira += (debtEffect * _exchangeRate);
     }
 
-    if (netNewLira < 0) netNewLira = 0;
+    // ج. طرح التوفير (لأنه معزول بصندوق لحال)
+    totalNewLira -= getAvailableSavings();
+    
+    // د. منع القيم السالبة
+    if (totalNewLira < 0) totalNewLira = 0;
 
+    // هـ. التحويل للعرض
     return {
-      'ل.س قديمة': (netNewLira * 100).toStringAsFixed(2), 
-      'ل.س جديدة': netNewLira.toStringAsFixed(2), 
-      'دولار': (netNewLira / _exchangeRate).toStringAsFixed(2)
+      'ل.س قديمة': (totalNewLira * 100).toStringAsFixed(2), 
+      'ل.س جديدة': totalNewLira.toStringAsFixed(2), 
+      'دولار': (totalNewLira / _exchangeRate).toStringAsFixed(2)
     };
   }
 }

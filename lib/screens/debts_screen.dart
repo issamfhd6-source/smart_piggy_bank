@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:intl/intl.dart';
 import '../providers/category_provider.dart';
 import '../models/debt_model.dart';
-import '../models/debt_payment_model.dart';
-import '../data/database_helper.dart'; // <--- هاد كان ناقص
+import 'add_debt_screen.dart';
+import 'debt_details_screen.dart'; // <--- هاد السطر هو يلي كان ناقص
+
 class DebtsScreen extends StatelessWidget {
   const DebtsScreen({super.key});
 
@@ -23,7 +23,7 @@ class DebtsScreen extends StatelessWidget {
             itemBuilder: (ctx, i) {
               final d = provider.debts[i];
               final isLana = d.type == 'لي';
-              // ملاحظة: المتبقي بيتحسب جوّا شاشة التفاصيل، هون منعرض المبلغ الكلي لحين
+              
               return Card(
                 color: const Color(0xFF2A2A3C),
                 margin: const EdgeInsets.only(bottom: 12),

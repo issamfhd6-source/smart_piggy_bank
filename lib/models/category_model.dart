@@ -2,10 +2,11 @@ class CategoryModel {
   final int? id;
   final String name;
   final String currency;
-  final String profitType; // 'unit' (لكل وحدة) أو 'percentage' (نسبة مئوية)
+  final String profitType; // 'unit' أو 'amount' أو 'percentage'
   final String unitName; 
   final double profitValue; 
   final double amountBase; 
+  final double savingsPercentage; // نسبة التوفير (مثلاً 20)
 
   CategoryModel({
     this.id,
@@ -14,7 +15,8 @@ class CategoryModel {
     required this.profitType,
     this.unitName = '',
     required this.profitValue,
-    this.amountBase = 1000,
+    this.amountBase = 10,
+    this.savingsPercentage = 20.0, // افتراضي 20%
   });
 
   Map<String, dynamic> toMap() {
@@ -26,6 +28,7 @@ class CategoryModel {
       'unit_name': unitName,
       'profit_value': profitValue,
       'amount_base': amountBase,
+      'savings_percentage': savingsPercentage,
     };
   }
 
@@ -37,7 +40,8 @@ class CategoryModel {
       profitType: map['profit_type'],
       unitName: map['unit_name'] ?? '',
       profitValue: map['profit_value'],
-      amountBase: map['amount_base'] ?? 1000,
+      amountBase: map['amount_base'] ?? 10,
+      savingsPercentage: map['savings_percentage'] ?? 20.0,
     );
   }
 }

@@ -1,23 +1,21 @@
 class TransactionModel {
   final int? id;
-  final int categoryId; // -1 تعني صندوق التوفير
-  final String type; // 'deposit' أو 'withdraw'
+  final String title;
   final double amount;
-  final String currency;
   final DateTime date;
-  final String note;
-  final String priority; 
+  final String type; // مثلاً: 'income' أو 'expense'
 
   TransactionModel({
     this.id,
-    required this.categoryId,
-    required this.type,
+    required this.title,
     required this.amount,
-    required this.currency,
     required this.date,
-    this.note = '',
-    this.priority = 'عادية',
+    required this.type,
   });
+
+  // ... بقية الدوال مثل toMap و fromMap
+}
+
 
   Map<String, dynamic> toMap() {
     return {

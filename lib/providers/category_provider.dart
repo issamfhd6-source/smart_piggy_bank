@@ -1,24 +1,20 @@
 import 'package:flutter/material.dart';
 import '../models/category_model.dart';
 import '../models/transaction_model.dart';
-import '../models/debt_model.dart';
 import '../data/database_helper.dart';
 
 class CategoryProvider with ChangeNotifier {
   List<CategoryModel> _categories = [];
   List<TransactionModel> _transactions = [];
-  List<DebtModel> _debts = [];
   double _exchangeRate = 152.0; 
   
   List<CategoryModel> get categories => _categories;
   List<TransactionModel> get transactions => _transactions;
-  List<DebtModel> get debts => _debts;
   double get exchangeRate => _exchangeRate;
 
   Future<void> loadData() async {
     _categories = await DatabaseHelper().getCategories();
     _transactions = await DatabaseHelper().getTransactions();
-    _debts = await DatabaseHelper().getDebts();
     final savedRate = await DatabaseHelper().getSetting('exchange_rate');
     if (savedRate != null) _exchangeRate = double.tryParse(savedRate) ?? 152.0;
     notifyListeners();
@@ -32,11 +28,8 @@ class CategoryProvider with ChangeNotifier {
   Future<void> updateTransaction(TransactionModel transaction) async { await DatabaseHelper().updateTransaction(transaction); await loadData(); }
   Future<void> deleteTransaction(int id) async { await DatabaseHelper().deleteTransaction(id); await loadData(); }
   Future<void> deleteCategory(int id) async { await DatabaseHelper().deleteCategory(id); await loadData(); }
-  
-  Future<void> addDebt(DebtModel debt) async { await DatabaseHelper().insertDebt(debt); await loadData(); }
-  Future<void> updateDebt(DebtModel debt) async { await DatabaseHelper().updateDebt(debt); await loadData(); }
-  Future<void> deleteDebt(int id) async { await DatabaseHelper().deleteDebt(id); await loadData(); }
 
+  // حساب رصيد الصنف (إيداعات - سحوبات) بدون سالب
   double getCategoryBalance(int categoryId) {
     if (categoryId == -1) return getAvailableSavings(); 
     double totalDeposits = 0;
@@ -48,10 +41,10 @@ class CategoryProvider with ChangeNotifier {
       }
     }
     double balance = totalDeposits - totalWithdraws;
-    return balance < 0 ? 0 : balance; // منع السالب
+    return balance < 0 ? 0 : balance; 
   }
 
-  // ✅ رجعناها عشان البناء ينجح
+  // حساب التوفير (20% من الأرباح ناقص المسحوب)
   double calculateCategorySavings(CategoryModel category) {
     if (category.id == -1 || category.id == -2) return 0; 
     double totalDepositsProfit = 0.0;
@@ -80,22 +73,33 @@ class CategoryProvider with ChangeNotifier {
     return finalSavings < 0 ? 0 : finalSavings; 
   }
 
+  // الربط: الحصالة العامة = (إيداعات - سحوبات) - التوفير
   Map<String, String> getGeneralPiggyBank() {
     double oldLira = 0, newLira = 0, usd = 0;
     for (var tx in _transactions) {
-      if (tx.categoryId == -1) continue; // استثناء التوفير
+      if (tx.categoryId == -1) continue; // التوفير منفصل
       double amount = tx.type == 'deposit' ? tx.amount : -tx.amount;
       if (tx.currency == 'ل.س جديدة') newLira += amount;
       else if (tx.currency == 'ل.س قديمة') oldLira += amount;
       else if (tx.currency == 'دولار') usd += amount;
     }
-    newLira -= getAvailableSavings();
+    
+    // سحب مبلغ التوفير من الحصالة
+    double totalSavings = getAvailableSavings();
+    newLira -= totalSavings;
+
     if (newLira < 0) newLira = 0;
     if (oldLira < 0) oldLira = 0;
     if (usd < 0) usd = 0;
+
     double convertedOldToNew = oldLira / 100.0;
     double totalNewLira = newLira + convertedOldToNew;
     double totalUsd = (totalNewLira / _exchangeRate) + usd;
-    return {'ل.س قديمة': oldLira.toStringAsFixed(2), 'ل.س جديدة': totalNewLira.toStringAsFixed(2), 'دولار': totalUsd.toStringAsFixed(2)};
+    
+    return {
+      'ل.س قديمة': oldLira.toStringAsFixed(2), 
+      'ل.س جديدة': totalNewLira.toStringAsFixed(2), 
+      'دولار': totalUsd.toStringAsFixed(2)
+    };
   }
 }

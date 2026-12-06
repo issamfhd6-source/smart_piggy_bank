@@ -7,15 +7,15 @@ import '../models/debt_model.dart';
 import '../models/debt_payment_model.dart';
 import '../data/database_helper.dart';
 
-class DebtDetailsScreen extends StatefulWidget {
+class debtdetailsscreen extends StatefulWidget {
   final DebtModel debt;
-  const DebtDetailsScreen({super.key, required this.debt});
+  const debtdetailsscreen ({super.key, required this.debt});
 
   @override
-  State<DebtDetailsScreen> createState() => _DebtDetailsScreenState();
+  State<debtdetailsscreen> createState() => _DebtDetailsScreenState();
 }
 
-class _DebtDetailsScreenState extends State<DebtDetailsScreen> {
+class _debtdetailsscreenState extends State<DebtDetailsScreen> {
   List<DebtPaymentModel> _payments = [];
   double _totalPaid = 0;
 

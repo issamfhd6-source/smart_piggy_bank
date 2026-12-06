@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../providers/settings_provider.dart';
 import '../providers/category_provider.dart';
-import '../data/database_helper.dart'; 
+import '../data/database_helper.dart';
+import '../services/backup_service.dart'; // استدعاء النسخ الاحتياطي
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -54,7 +55,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final catProv = Provider.of<CategoryProvider>(context, listen: false);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('الإعدادات')),
+      appBar: AppBar(title: const Text('الإعدادات والنسخ الاحتياطي')),
       body: _isLoading 
         ? const Center(child: CircularProgressIndicator(color: Colors.cyan))
         : Padding(
@@ -79,10 +80,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const Divider(height: 40, color: Colors.grey),
               
-              const ListTile(
-                leading: Icon(Icons.info, color: Colors.cyanAccent),
-                title: Text('النسخ الاحتياطي', style: TextStyle(color: Colors.white)),
-                subtitle: Text('سيتم تفعيل هذه الميزة في التحديث القادم', style: TextStyle(color: Colors.grey)),
+              ElevatedButton.icon(
+                onPressed: () async {
+                  setState(() => _isLoading = true);
+                  await BackupService().exportData(context);
+                  setState(() => _isLoading = false);
+                },
+                icon: const Icon(Icons.download),
+                label: const Text('تصدير نسخة احتياطية (JSON)'),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.green, padding: const EdgeInsets.all(15)),
+              ),
+              const SizedBox(height: 10),
+              
+              ElevatedButton.icon(
+                onPressed: () async {
+                  setState(() => _isLoading = true);
+                  await BackupService().importData(context);
+                  if (context.mounted) await catProv.loadData();
+                  setState(() => _isLoading = false);
+                },
+                icon: const Icon(Icons.upload),
+                label: const Text('استيراد نسخة احتياطية'),
+                style: ElevatedButton.styleFrom(backgroundColor: Colors.orange, padding: const EdgeInsets.all(15)),
               ),
               
               const SizedBox(height: 30),
